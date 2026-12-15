@@ -1,12 +1,19 @@
+"""BrowserForge 1's FingerprintGenerator and Fingerprint, on the new engine and data.
+
+New code should use browserforge.Generator, whose fingerprints carry every node the data has. This
+keeps the 1.x classes, signature and output (the Fingerprint dataclass the injectors read), and the
+1.x non-strict behaviour: constraints that cannot be met are relaxed (the screen first, then
+locales, devices, OSes and browsers) instead of raising.
+"""
+
 from dataclasses import asdict, dataclass
-from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
-from apify_fingerprint_datapoints import get_fingerprint_network
-
-from browserforge.bayesian_network import BayesianNetwork, get_possible_values
-from browserforge.headers import HeaderGenerator
-from browserforge.headers.utils import get_user_agent
+from browserforge.core import headers as H
+from browserforge.core.errors import BrowserForgeError
+from browserforge.core.generator import Screen, _shared_generator
+from browserforge.headers.generator import HeaderGenerator
+from browserforge.headers.utils import pascalize_headers
 
 try:
     import orjson as json
@@ -16,8 +23,6 @@ except ImportError:
     import json
 
     USE_ORJSON = False
-
-DATA_DIR: Path = Path(__file__).parent / 'data'
 
 
 @dataclass
@@ -90,47 +95,57 @@ class Fingerprint:
     slim: Optional[bool]
 
     def dumps(self) -> str:
-        """
-        Dumps the dataclass as a JSON string.
-        """
+        """Dumps the dataclass as a JSON string."""
         if USE_ORJSON:
             return json.dumps(self).decode()
-        # Built-in `json` does not take dataclass objects
-        # Instead, convert to a dict first
         return json.dumps(asdict(self))
 
 
-@dataclass
-class Screen:
-    """Constrains the screen dimensions of the generated fingerprint"""
+_SCREEN_DEFAULTS = {
+    name: (False if name == 'hasHDR' else 0) for name in ScreenFingerprint.__dataclass_fields__
+}
+_SCREEN_DEFAULTS.update(devicePixelRatio=1, colorDepth=24, pixelDepth=24)
 
-    min_width: Optional[int] = None
-    max_width: Optional[int] = None
-    min_height: Optional[int] = None
-    max_height: Optional[int] = None
 
-    def __post_init__(self):
-        if (
-            None not in (self.min_width, self.max_width)
-            and self.min_width > self.max_width
-            or None not in (self.min_height, self.max_height)
-            and self.min_height > self.max_height
-        ):
-            raise ValueError(
-                "Invalid screen constraints: min values cannot be greater than max values"
-            )
-
-    def is_set(self) -> bool:
-        """
-        Returns true if any constraints were set
-        """
-        return any(value is not None for value in self.__dict__.values())
+def legacy_fingerprint(
+    fp: Any, mock_webrtc: bool = False, slim: bool = False, languages: Optional[List[str]] = None
+) -> Fingerprint:
+    """A browserforge.Fingerprint as BrowserForge 1's dataclass."""
+    nodes = fp.nodes
+    screen = nodes.get('screen') or {}
+    languages = languages or H.languages_of(nodes)
+    navigator = {
+        name: nodes.get(name)
+        for name in (
+            'userAgent', 'userAgentData', 'doNotTrack', 'appCodeName', 'appName', 'appVersion', 'oscpu',
+            'webdriver', 'platform', 'deviceMemory', 'product', 'productSub', 'vendor', 'vendorSub',
+            'extraProperties', 'hardwareConcurrency',
+        )
+    }  # fmt: skip
+    navigator['languages'] = languages
+    navigator['language'] = languages[0]
+    navigator['maxTouchPoints'] = nodes.get('maxTouchPoints') or 0
+    card = nodes.get('videoCard')
+    return Fingerprint(
+        screen=ScreenFingerprint(**{k: screen.get(k, d) for k, d in _SCREEN_DEFAULTS.items()}),
+        navigator=NavigatorFingerprint(**navigator),
+        headers=dict(fp.headers),
+        videoCodecs=nodes.get('videoCodecs'),
+        audioCodecs=nodes.get('audioCodecs'),
+        pluginsData=nodes.get('pluginsData'),
+        battery=nodes.get('battery'),
+        videoCard=VideoCard(renderer=card.get('renderer'), vendor=card.get('vendor'))
+        if isinstance(card, dict)
+        else None,
+        multimediaDevices=nodes.get('multimediaDevices'),
+        fonts=nodes.get('fonts') or [],
+        mockWebRTC=mock_webrtc,
+        slim=slim,
+    )
 
 
 class FingerprintGenerator:
     """Generates realistic browser fingerprints"""
-
-    fingerprint_generator_network = BayesianNetwork(get_fingerprint_network())
 
     def __init__(
         self,
@@ -141,18 +156,15 @@ class FingerprintGenerator:
         **header_kwargs,
     ):
         """
-        Initializes the FingerprintGenerator with the given options.
-
         Parameters:
-            screen (Screen, optional): Screen constraints for the generated fingerprint.
-            strict (bool, optional): Whether to raise an exception if the constraints are too strict. Default is False.
-            mock_webrtc (bool, optional): Whether to mock WebRTC when injecting the fingerprint. Default is False.
-            slim (bool, optional): Disables performance-heavy evasions when injecting the fingerprint. Default is False.
-            **header_kwargs: Header generation options for HeaderGenerator
+            screen: Screen constraints for the generated fingerprint.
+            strict: Raise instead of relaxing constraints that cannot be met. Default is False.
+            mock_webrtc: Whether to mock WebRTC when injecting the fingerprint. Default is False.
+            slim: Disables performance-heavy evasions when injecting the fingerprint. Default is False.
+            **header_kwargs: browser, os, device, locale and http_version, as HeaderGenerator takes them.
         """
         self.header_generator: HeaderGenerator = HeaderGenerator(**header_kwargs)
-
-        # Set default options
+        self._locale_given = 'locale' in header_kwargs
         self.screen: Optional[Screen] = screen
         self.strict: bool = strict
         self.mock_webrtc: bool = mock_webrtc
@@ -167,205 +179,82 @@ class FingerprintGenerator:
         slim: Optional[bool] = None,
         **header_kwargs,
     ) -> Fingerprint:
-        """
-        Generates a fingerprint and a matching set of ordered headers using a combination of the default options
-        specified in the constructor and their possible overrides provided here.
-
-        Parameters:
-            screen (Screen, optional): Screen constraints for the generated fingerprint.
-            strict (bool, optional): Whether to raise an exception if the constraints are too strict.
-            mock_webrtc (bool, optional): Whether to mock WebRTC when injecting the fingerprint. Default is False.
-            slim (bool, optional): Disables performance-heavy evasions when injecting the fingerprint. Default is False.
-            **header_kwargs: Additional header generation options for HeaderGenerator.generate
-        """
-        filtered_values: Dict[str, str] = {}
-        if header_kwargs is None:
-            header_kwargs = {}
-
-        # merge new options with old
-        screen = _first(screen, self.screen)
+        """Generates a fingerprint and a matching set of ordered headers."""
+        options = dict(self.header_generator.options)
+        renames = {'browser': 'browsers', 'device': 'devices', 'locale': 'locales'}
+        locale_given = self._locale_given or 'locale' in header_kwargs
+        for key, value in header_kwargs.items():
+            if key in ('user_agent', 'request_dependent_headers'):
+                continue
+            options[renames.get(key, key)] = (
+                value if key == 'http_version' or value is None else _tuple(value)
+            )
         strict = _first(strict, self.strict)
+        screen = _first(screen, self.screen)
+        user_agent = header_kwargs.get('user_agent')
+        locales = list(options['locales'] or ()) if locale_given else None
 
-        partial_csp = self.partial_csp(
-            strict=strict, screen=screen, filtered_values=filtered_values
-        )
-
-        # Generate headers consistent with the inputs to get input-compatible user-agent
-        # and accept-language headers needed later
-        if partial_csp:
-            header_kwargs['user_agent'] = partial_csp['userAgent']
-        headers = self.header_generator.generate(**header_kwargs)
-        # Extract generated User-Agent
-        user_agent = get_user_agent(headers)
-        if user_agent is None:
-            raise ValueError("Failed to find User-Agent in generated response")
-
-        # Generate fingerprint consistent with the generated user agent
-        while True:
-            fingerprint: Optional[Dict] = (
-                self.fingerprint_generator_network.generate_consistent_sample_when_possible(
-                    {**filtered_values, 'userAgent': (user_agent,)}
-                )
-            )
-            if fingerprint is not None:
-                break
-            # Raise
-            if strict:
-                raise ValueError(
-                    'Cannot generate headers. User-Agent may be invalid, or screen constraints are too restrictive.'
-                )
-            # If no fingerprint was generated, relax the filtered values.
-            # This seems to be an issue with some Mac and Linux systems
-            filtered_values = {}
-
-        # Delete any missing attributes and unpack any object/array-like attributes
-        # that have been packed together to make the underlying network simpler
-        for attribute in list(fingerprint.keys()):
-            if fingerprint[attribute] == '*MISSING_VALUE*':
-                fingerprint[attribute] = None
-            if isinstance(fingerprint[attribute], str) and fingerprint[attribute].startswith(
-                '*STRINGIFIED*'
-            ):
-                fingerprint[attribute] = json.loads(fingerprint[attribute][len('*STRINGIFIED*') :])
-
-        # Manually add the set of accepted languages required by the input
-        accept_language_header_value = headers.get('Accept-Language', '')
-        accepted_languages = [
-            locale.split(';', 1)[0] for locale in accept_language_header_value.split(',')
-        ]
-        fingerprint['languages'] = accepted_languages
-
-        return self._transform_fingerprint(
-            fingerprint,
-            headers,
-            _first(mock_webrtc, self.mock_webrtc),
-            _first(slim, self.slim),
-        )
-
-    def partial_csp(
-        self, strict: Optional[bool], screen: Optional[Screen], filtered_values: Dict
-    ) -> Optional[Dict]:
-        """
-        Generates partial content security policy (CSP) based on the provided options and filtered values.
-
-        Parameters:
-            strict (Optional[bool): Whether to raise an exception if the constraints are too strict.
-            screen (Optional[Screen]): Screen for generating the partial CSP.
-            filtered_values (Dict): Filtered values used for generating the partial CSP.
-
-        Returns:
-            Dict: Partial CSP values.
-        """
-        # if extensive constraints need to be used
-        if not (screen and screen.is_set()):
-            return None
-
-        filtered_values['screen'] = [
-            screen_string
-            for screen_string in self.fingerprint_generator_network.nodes_by_name[
-                'screen'
-            ].possible_values
-            if self._is_screen_within_constraints(screen_string, screen)
-        ]
-
-        try:
-            return get_possible_values(self.fingerprint_generator_network, filtered_values)
-        except Exception as e:
-            if strict:
-                raise e
-            del filtered_values['screen']
-        return None
-
-    @staticmethod
-    def _is_screen_within_constraints(screen_string: str, screen_options: Screen) -> bool:
-        """
-        Checks if the given screen dimensions are within the specified constraints.
-
-        Parameters:
-            screen_string (str): Stringified screen dimensions.
-            screen_options (Screen): Screen constraint options.
-
-        Returns:
-            bool: True if the screen dimensions are within the constraints, False otherwise.
-        """
-        try:
-            screen = json.loads(screen_string[len('*STRINGIFIED*') :])
-            return (
-                # Ensure that the screen width/height are greater than the minimum constraints
-                # Default missing values to -1 to ensure they are excluded
-                screen.get('width', -1) >= (screen_options.min_width or 0)
-                and screen.get('height', -1) >= (screen_options.min_height or 0)
-                # Ensure that the screen width/height are less than the maximum constraints
-                and screen.get('width', 0) <= (screen_options.max_width or 1e5)
-                and screen.get('height', 0) <= (screen_options.max_height or 1e5)
-            )
-        except (ValueError, TypeError):
-            return False
-
-    @staticmethod
-    def _transform_fingerprint(
-        fingerprint: Dict, headers: Dict, mock_webrtc: bool, slim: bool
-    ) -> Fingerprint:
-        """
-        Transforms fingerprint into a final dataclass instance.
-
-        Parameters:
-            fingerprint (Dict): Fingerprint to be transformed.
-            headers (Dict): Generated headers.
-            mock_webrtc (bool): Whether to mock WebRTC when injecting the fingerprint.
-            slim (bool): Disables performance-heavy evasions when injecting the fingerprint.
-
-        Returns:
-            Fingerprint: Transformed fingerprint as a Fingerprint dataclass instance.
-        """
-
-        navigator_kwargs = {
-            k: fingerprint[k]
-            for k in (
-                'userAgent',
-                'userAgentData',
-                'doNotTrack',
-                'appCodeName',
-                'appName',
-                'appVersion',
-                'oscpu',
-                'webdriver',
-                'platform',
-                'deviceMemory',
-                'product',
-                'productSub',
-                'vendor',
-                'vendorSub',
-                'extraProperties',
-                'hardwareConcurrency',
-                'languages',
-            )
+        conditions: Dict[str, Any] = {}
+        if user_agent is not None:
+            conditions['userAgent'] = frozenset(_tuple(user_agent))
+        browsers = options.get('browsers')
+        http_version = str(options.get('http_version') or '2')
+        relaxable = {
+            # 1.x: HTTP/1.1 headers the data lacks come from the HTTP/2 ones.
+            'http_version': http_version if http_version == '1' else None,
+            'screen': screen if screen is not None and screen.is_set() else None,
+            'locale': locales,
+            'device': options.get('devices'),
+            'os': options.get('os'),
+            'browser': browsers,
         }
+        generator = _shared_generator()
+        while True:
+            try:
+                fp = generator.generate(
+                    browser=relaxable['browser'],
+                    os=relaxable['os'],
+                    device=relaxable['device'],
+                    locale=relaxable['locale'],
+                    screen=relaxable['screen'],
+                    http_version=relaxable['http_version'] if http_version == '1' else http_version,
+                    conditions=conditions,
+                )
+                break
+            except BrowserForgeError:
+                remaining = [k for k, v in relaxable.items() if v is not None]
+                if strict or not remaining:
+                    raise ValueError(
+                        'Cannot generate headers. User-Agent may be invalid, or screen constraints are too restrictive.'
+                    ) from None
+                relaxable[remaining[0]] = None
 
-        # Always take the first element for 'language'
-        navigator_kwargs['language'] = navigator_kwargs['languages'][0]
-        navigator_kwargs['maxTouchPoints'] = fingerprint.get('maxTouchPoints', 0)
-
-        return Fingerprint(
-            screen=ScreenFingerprint(**fingerprint['screen']),
-            navigator=NavigatorFingerprint(**navigator_kwargs),
-            headers=headers,
-            videoCodecs=fingerprint['videoCodecs'],
-            audioCodecs=fingerprint['audioCodecs'],
-            pluginsData=fingerprint['pluginsData'],
-            battery=fingerprint['battery'],
-            videoCard=(
-                VideoCard(**fingerprint['videoCard']) if fingerprint.get('videoCard') else None
-            ),
-            multimediaDevices=fingerprint['multimediaDevices'],
-            fonts=fingerprint['fonts'],
-            mockWebRTC=mock_webrtc,
-            slim=slim,
+        headers = dict(fp.headers)
+        languages = None
+        if locales and relaxable['locale'] is None:
+            # 1.x always honoured the locale: when no device in the data has it first, keep the
+            # rest of the fingerprint and say these languages.
+            languages = list(locales)
+            fam = H.family(fp.browser, fp.user_agent)
+            key = 'accept-language' if 'accept-language' in headers else 'Accept-Language'
+            headers[key] = H.accept_language(languages, fam)
+        headers.update(header_kwargs.get('request_dependent_headers') or {})
+        if fp.http_version == '2' and http_version == '1':
+            headers.pop('te', None)  # HTTP/1.1 headers made from HTTP/2 ones: te is HTTP/2's
+        if fp.http_version == '2' or http_version == '1':
+            headers = pascalize_headers(headers)
+        fp.headers = headers
+        return legacy_fingerprint(
+            fp, _first(mock_webrtc, self.mock_webrtc), _first(slim, self.slim), languages
         )
+
+
+def _tuple(value: Any) -> tuple:
+    if isinstance(value, str) or not hasattr(value, '__iter__'):
+        return (value,)
+    return tuple(value)
 
 
 def _first(*values):
-    """
-    Simple function that returns the first non-None value passed
-    """
+    """Returns the first non-None value passed"""
     return next((v for v in values if v is not None), None)

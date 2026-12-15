@@ -10,8 +10,7 @@ __pycache__/
 *.dll
 *.dylib
 
-# Model files
-*.json
+# Model files (BrowserForge 1 downloaded them into */data/, ignored below)
 
 # Distribution / packaging
 .Python
@@ -172,3 +171,11 @@ cython_debug/
 
 # daownloaded files
 data/
+# Node
+node_modules/
+typescript/dist/
+typescript/LICENSE
+*.tgz
+
+# Data packages built by scripts/build_data_packages.py
+/build-data/

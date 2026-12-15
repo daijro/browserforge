@@ -1,15 +1,16 @@
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
 
-[tool.poetry]
+[project]
 name = "browserforge"
-version = "1.2.4"
-description = "Intelligent browser header & fingerprint generator"
-authors = ["daijro <daijro.dev@gmail.com>"]
+version = "2.0.0"
+description = "Realistic browser fingerprints and headers, drawn from real devices"
+authors = [{ name = "daijro", email = "daijro.dev@gmail.com" }]
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 readme = "README.md"
-repository = "https://github.com/daijro/browserforge"
+requires-python = ">=3.9"
 keywords = [
     "client",
     "headers",
@@ -26,13 +27,42 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP :: Browsers",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
+dependencies = [
+    # The data: a release of the CamouBrowser fingerprint corpus. Any newer release reads the same
+    # way (the library checks its format), so the newest installed is used; pin it exactly for
+    # reproducible fingerprints.
+    "browserforge-data>=2026.12",
+    "typing_extensions; python_version < '3.10'",
+]
 
-[tool.poetry.dependencies]
-python = "^3.8"
-click = "*"
-orjson = { version = "*", optional = true }
-typing_extensions = {version = "*", python = "<3.10"}
-apify_fingerprint_datapoints = "*"
-
-[tool.poetry.extras]
+[project.optional-dependencies]
 all = ["orjson"]
+
+[project.scripts]
+browserforge = "browserforge.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/daijro/browserforge"
+
+[tool.hatch.build.targets.wheel]
+packages = ["browserforge"]
+
+[tool.hatch.build.targets.sdist]
+include = ["browserforge", "README.md", "MIGRATING.md", "RELEASING.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 110
+target-version = "py39"
+# BrowserForge 1 code kept as it was
+extend-exclude = ["browserforge/injectors", "browserforge/bayesian_network.py"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]

@@ -12,6 +12,7 @@ request_headers: Set[str] = {
     'accept',
     'cache-control',
     'pragma',
+    'priority',
     'sec-fetch-dest',
     'sec-fetch-mode',
     'sec-fetch-site',

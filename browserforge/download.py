@@ -1,42 +1,35 @@
-from click import secho
+"""Download functions of BrowserForge before 1.2.4, kept so old imports still work.
 
+The data has been a package dependency since 1.2.4 (browserforge-data since 2.0): nothing is
+downloaded at runtime.
 """
-Public download functions (deprecated)
-"""
+
+import warnings
 
 
-def Download(headers=False, fingerprints=False) -> None:
-    """
-    **DEPRECATED**
-    As of v1.2.4, model files are included in their own Python package dependency.
-    """
-    secho(
-        'BrowserForge model files are now bundled in their own Python package dependency. This command is deprecated.',
-        fg='bright_black',
+def _deprecated(name: str) -> None:
+    warnings.warn(
+        f'browserforge.download.{name} is deprecated and does nothing: the data is the '
+        'browserforge-data package.',
+        DeprecationWarning,
+        stacklevel=3,
     )
 
 
+def Download(headers=False, fingerprints=False) -> None:
+    """**DEPRECATED**"""
+    _deprecated('Download')
+
+
 def DownloadIfNotExists(**flags: bool) -> None:
-    """
-    **DEPRECATED**
-    As of v1.2.4, model files are included in their own Python package dependency.
-    Mark as downloaded by default.
-    """
-    pass
+    """**DEPRECATED**"""
 
 
 def IsDownloaded(**flags: bool) -> bool:
-    """
-    **DEPRECATED**
-    As of v1.2.4, model files are included in their own Python package dependency.
-    Mark as downloaded by default.
-    """
+    """**DEPRECATED**: always True."""
     return True
 
 
 def Remove() -> None:
-    """
-    **DEPRECATED**
-    As of v1.2.4, model files are included in their own Python package dependency.
-    """
-    pass
+    """**DEPRECATED**"""
+    _deprecated('Remove')

@@ -10,11 +10,11 @@ from .generator import (
 )
 
 __all__ = [
-    "Browser",
-    "Fingerprint",
-    "FingerprintGenerator",
-    "NavigatorFingerprint",
-    "Screen",
-    "ScreenFingerprint",
-    "VideoCard",
+    'Browser',
+    'Fingerprint',
+    'FingerprintGenerator',
+    'NavigatorFingerprint',
+    'Screen',
+    'ScreenFingerprint',
+    'VideoCard',
 ]
