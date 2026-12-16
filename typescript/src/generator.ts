@@ -398,11 +398,13 @@ export class Generator {
 		}
 		const network = this.dataset.fingerprint;
 		const assignment = network.sample(this.rng, buildEvidence(network, tests));
-		const nodes = Object.fromEntries(
-			network.nodes.map((node) => [
-				node.name,
-				node.decodedValues()[assignment[node.index]],
-			]),
+		const nodes = joinWindow(
+			Object.fromEntries(
+				network.nodes.map((node) => [
+					node.name,
+					node.decodedValues()[assignment[node.index]],
+				]),
+			),
 		);
 		const [headers, httpVersion] = H.forFingerprint(
 			this.dataset,
@@ -552,3 +554,61 @@ export class Generator {
 		);
 	}
 }
+
+// The screen node's keys in the order recorded devices have them. A release stores the window as
+// offsets from the available screen (windowFrame), which devices share far more often than their
+// absolute window sizes; joinWindow puts the absolute sizes back.
+const SCREEN_ORDER = [
+	"availHeight",
+	"availWidth",
+	"availTop",
+	"availLeft",
+	"colorDepth",
+	"height",
+	"pixelDepth",
+	"width",
+	"devicePixelRatio",
+	"pageXOffset",
+	"pageYOffset",
+	"innerHeight",
+	"outerHeight",
+	"outerWidth",
+	"innerWidth",
+	"screenX",
+	"clientWidth",
+	"clientHeight",
+	"hasHDR",
+];
+
+type Frame = Record<string, number>;
+
+/** Folds a windowFrame node into the screen node and returns the nodes. */
+export function joinWindow(nodes: Nodes): Nodes {
+	const frame = nodes.windowFrame as Frame | undefined;
+	delete nodes.windowFrame;
+	const screen = nodes.screen as Record<string, Value> | undefined;
+	if (!frame || typeof frame !== "object" || !screen || typeof screen !== "object")
+		return nodes;
+	const avail = (key: string) => screen[key] as number;
+	const outerWidth = avail("availWidth") - frame.outerWidth;
+	const outerHeight = avail("availHeight") - frame.outerHeight;
+	const innerWidth = outerWidth - frame.innerWidth;
+	const innerHeight = outerHeight - frame.innerHeight;
+	const joined: Record<string, Value> = {
+		...screen,
+		outerWidth,
+		outerHeight,
+		innerWidth,
+		innerHeight,
+		clientWidth: innerWidth - frame.clientWidth,
+		clientHeight: innerHeight - frame.clientHeight,
+		screenX: avail("availLeft") + frame.screenX,
+		pageXOffset: frame.pageXOffset,
+		pageYOffset: frame.pageYOffset,
+	};
+	nodes.screen = Object.fromEntries(
+		SCREEN_ORDER.filter((key) => key in joined).map((key) => [key, joined[key]]),
+	) as Value;
+	return nodes;
+}
+

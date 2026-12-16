@@ -122,6 +122,42 @@ class Fingerprint:
         return legacy_fingerprint(self, mock_webrtc, slim)
 
 
+# The screen node's keys in the order recorded devices have them. A release stores the window as
+# offsets from the available screen (windowFrame), which devices share far more often than their
+# absolute window sizes; join_window puts the absolute sizes back.
+SCREEN_ORDER = (
+    'availHeight', 'availWidth', 'availTop', 'availLeft', 'colorDepth', 'height', 'pixelDepth', 'width',
+    'devicePixelRatio', 'pageXOffset', 'pageYOffset', 'innerHeight', 'outerHeight', 'outerWidth', 'innerWidth',
+    'screenX', 'clientWidth', 'clientHeight', 'hasHDR',
+)  # fmt: skip
+
+
+def join_window(nodes: Dict[str, Any]) -> Dict[str, Any]:
+    """Folds a windowFrame node into the screen node (in place) and returns the nodes."""
+    frame = nodes.pop('windowFrame', None)
+    screen = nodes.get('screen')
+    if not isinstance(frame, dict) or not isinstance(screen, dict):
+        return nodes
+    outer_w = screen['availWidth'] - frame['outerWidth']
+    outer_h = screen['availHeight'] - frame['outerHeight']
+    inner_w = outer_w - frame['innerWidth']
+    inner_h = outer_h - frame['innerHeight']
+    joined = {
+        **screen,
+        'outerWidth': outer_w,
+        'outerHeight': outer_h,
+        'innerWidth': inner_w,
+        'innerHeight': inner_h,
+        'clientWidth': inner_w - frame['clientWidth'],
+        'clientHeight': inner_h - frame['clientHeight'],
+        'screenX': screen['availLeft'] + frame['screenX'],
+        'pageXOffset': frame['pageXOffset'],
+        'pageYOffset': frame['pageYOffset'],
+    }
+    nodes['screen'] = {key: joined[key] for key in SCREEN_ORDER if key in joined}
+    return nodes
+
+
 Condition = Any
 Conditions = Mapping[str, Condition]
 Names = Union[str, Iterable[Any], None]
@@ -188,7 +224,7 @@ class Generator:
             raise ValueError(f'source must be one of {SOURCES}, not {source!r}')
         network = self.dataset.fingerprint
         assignment = network.sample(self.rng, self._evidence(network, tests))
-        nodes = {node.name: node.decoded(assignment[node.index]) for node in network.nodes}
+        nodes = join_window({node.name: node.decoded(assignment[node.index]) for node in network.nodes})
         headers, version = H.for_fingerprint(self.dataset, self.rng, nodes, version)
         return Fingerprint(deepcopy(nodes), headers, version, 'network', self.dataset.tag, tuple(nodes))
 

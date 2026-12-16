@@ -88,14 +88,21 @@ def problems(fp: Any) -> List[str]:
         if os != 'ios' and not (isinstance(ua_data, dict) and ua_data.get('brands')):
             out.append('Chromium without userAgentData')
         stock = STOCK_BRANDS.get(browser or '', ())
-        for source, versions in (
-            ('userAgentData', [b.get('version') for b in (ua_data or {}).get('brands') or []
-                               if isinstance(b, dict) and b.get('brand') in (*stock, 'Chromium')]
-             if isinstance(ua_data, dict) else []),
-            ('sec-ch-ua', re.findall(r'"(?:Chromium|' + '|'.join(map(re.escape, stock)) + r')";v="(\d+)"',
-                                     hints.get('sec-ch-ua', '')) if stock else []),
+        # The stock brand carries the browser's own version, Chromium the engine's (Opera 126 runs
+        # Chromium 142); a browser always reports both as its user agent does.
+        engine = re.search(r'Chrome/(\d+)', fp.user_agent or '')
+        expected_brands = {b: str(fp.browser_version) for b in stock}
+        expected_brands['Chromium'] = engine.group(1) if engine else str(fp.browser_version)
+        sec_ch_ua = re.findall(r'"([^"]+)";v="(\d+)', hints.get('sec-ch-ua', ''))
+        for source, pairs in (
+            ('userAgentData', [(b.get('brand'), b.get('version')) for b in (ua_data or {}).get('brands') or []
+                               if isinstance(b, dict)] if isinstance(ua_data, dict) else []),
+            ('sec-ch-ua', sec_ch_ua),
         ):  # fmt: skip
-            if fp.browser_version is not None and any(str(v).split('.')[0] != str(fp.browser_version) for v in versions):
+            if fp.browser_version is not None and any(
+                brand in expected_brands and str(version).split('.')[0] != expected_brands[brand]
+                for brand, version in pairs
+            ):
                 out.append(f'{source} brand version differs from the user agent')
         if isinstance(ua_data, dict):
             if expected and ua_data.get('platform') not in (None, '', expected):
@@ -138,6 +145,14 @@ def problems(fp: Any) -> List[str]:
             out.append('phone with a desktop-sized screen')
         if device == 'desktop' and not (screen.get('outerWidth') and screen.get('outerHeight')):
             out.append('desktop window with no outer size')
+        elif device == 'desktop':
+            # A maximised Windows window reaches past the screen by its invisible 8px borders.
+            if screen['outerWidth'] > width + 16 or screen['outerHeight'] > height + 16:
+                out.append('desktop window larger than its screen')
+            if screen['outerWidth'] < 300 or screen['outerHeight'] < 200:
+                out.append('desktop window too small to browse in')
+        if (screen.get('innerWidth') or 0) <= 0 or (screen.get('innerHeight') or 0) <= 0:
+            out.append('window with no page area')
         if (screen.get('devicePixelRatio') or 1) <= 0:
             out.append('impossible devicePixelRatio')
     if device in ('mobile', 'tablet') and nodes.get('maxTouchPoints') == 0:

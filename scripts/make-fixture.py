@@ -111,6 +111,11 @@ def pick(options):
     return rng.choices(values, weights)[0]
 
 
+def engine(browser, major):
+    """The Chromium version under a browser's own: Opera 123 runs Chromium 139."""
+    return major + 16 if browser == 'opera' else major
+
+
 def user_agent(browser, os, major):
     token = OS_TOKEN[os]
     if browser == 'firefox':
@@ -121,7 +126,8 @@ def user_agent(browser, os, major):
         mobile = ' Mobile/15E148' if os == 'ios' else ''
         return f'Mozilla/5.0 ({token}) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/{major}.0{mobile} Safari/604.1'
     mobile = ' Mobile' if os == 'android' else ''
-    base = f'Mozilla/5.0 ({token}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{major}.0.0.0{mobile} Safari/537.36'
+    chromium = engine(browser, major)
+    base = f'Mozilla/5.0 ({token}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{chromium}.0.0.0{mobile} Safari/537.36'
     if browser == 'edge':
         return f'{base} Edg/{major}.0.0.0'
     if browser == 'opera':
@@ -131,7 +137,7 @@ def user_agent(browser, os, major):
 
 def brands(browser, major):
     name = {'chrome': 'Google Chrome', 'edge': 'Microsoft Edge', 'opera': 'Opera'}[browser]
-    return [{"brand": "Chromium", "version": str(major)}, {"brand": name, "version": str(major)},
+    return [{"brand": "Chromium", "version": str(engine(browser, major))}, {"brand": name, "version": str(major)},
             {"brand": "Not.A/Brand", "version": "99"}]  # fmt: skip
 
 

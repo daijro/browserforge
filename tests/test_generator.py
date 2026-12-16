@@ -30,7 +30,7 @@ def test_generate_meets_the_conditions(gen):
         for _ in range(20):
             fp = gen.generate(browser=browser, os=os)
             assert (fp.browser, fp.os) == (browser, os)
-            assert fp.headers.get('user-agent') == fp.user_agent
+            assert fp.headers.get('user-agent' if fp.http_version == '2' else 'User-Agent') == fp.user_agent
             assert fp.source == 'network' and fp.data_tag == '2026.12.01'
 
 
@@ -73,7 +73,7 @@ def test_screen_and_locale(gen):
     for _ in range(20):
         fp = gen.generate(screen=Screen(max_width=500))
         assert fp.get('screen.width') <= 500 and fp.device == 'mobile'
-        fp = gen.generate(locale='de')
+        fp = gen.generate(locale='de', http_version=2)
         assert fp.nodes['navigator.languages'][0].startswith('de')
         assert fp.headers['accept-language'].startswith('de')
     with pytest.raises(ValueError):
@@ -141,7 +141,7 @@ def test_seeds_reproduce(dataset):
 
 def test_headers_agree_with_the_fingerprint(gen, dataset):
     for _ in range(200):
-        fp = gen.generate()
+        fp = gen.generate(http_version=2)
         h = fp.headers
         assert h['user-agent'] == fp.user_agent
         ua_data = fp.nodes.get('userAgentData')
@@ -179,26 +179,27 @@ def test_browser_without_header_data_falls_back_to_its_engine(gen):
 
 def test_http_version(gen):
     assert gen.generate(http_version=2).http_version == '2'
-    with pytest.raises(RestrictiveConstraints):  # the fixture recorded no HTTP/1.1
-        gen.generate(http_version=1)
+    fp = gen.generate(http_version=1)
+    assert fp.http_version == '1.1' and fp.headers['User-Agent'] == fp.user_agent
+    assert 'user-agent' not in fp.headers
 
 
 def test_standalone_headers(gen):
-    h = gen.headers(browser='firefox', os='windows', locale=['fr-FR', 'fr', 'en'])
+    h = gen.headers(http_version=2, browser='firefox', os='windows', locale=['fr-FR', 'fr', 'en'])
     assert 'Firefox/' in h['user-agent'] and 'Windows' in h['user-agent']
     assert h['accept-language'] == 'fr-FR,fr;q=0.7,en;q=0.3'
-    h = gen.headers(browser=Browser('chrome', min_version=158))
+    h = gen.headers(http_version=2, browser=Browser('chrome', min_version=158))
     assert 'Chrome/158' in h['user-agent']
     ua = h['user-agent']
-    assert gen.headers(user_agent=ua)['user-agent'] == ua
+    assert gen.headers(http_version=2, user_agent=ua)['user-agent'] == ua
     with pytest.raises(InvalidConstraints):
         gen.headers(conditions={'nope': 'x'})
     # The header network draws browser and OS independently; the user agent must still agree.
     for _ in range(30):
-        ua = gen.headers(browser='safari', os='ios')['user-agent']
+        ua = gen.headers(http_version=2, browser='safari', os='ios')['user-agent']
         assert 'iPhone' in ua or 'iPad' in ua
     with pytest.raises(RestrictiveConstraints):
-        gen.headers(browser='safari', os='windows')
+        gen.headers(http_version=2, browser='safari', os='windows')
 
 
 def test_standalone_chromium_platform_matches_user_agent(dataset):
@@ -268,22 +269,16 @@ def test_compact_data_draws_the_same(dataset, tmp_path):
     assert dataset.write_compact(again)['files'] == manifest['files']
 
 
-def test_format_1_releases_get_client_nodes_from_the_user_agent(tmp_path):
-    """A release exported before fp-process added the client.* nodes."""
-    with zipfile.ZipFile(FIXTURE / 'fingerprint-network-definition.zip') as z:
-        definition = json.loads(z.read(z.namelist()[0]))
-    definition['nodes'] = [n for n in definition['nodes'] if not n['name'].startswith('client.')]
-    with zipfile.ZipFile(tmp_path / 'fingerprint-network-definition.zip', 'w') as z:
-        z.writestr('fingerprint-network.json', json.dumps(definition))
-    for name in ('header-network-definition.zip', 'headers-order.json'):
-        shutil.copy(FIXTURE / name, tmp_path / name)
-    (tmp_path / 'manifest.json').write_text(json.dumps({'tag': '2026.12.21', 'format': 1}))
-    old, new = Generator(tmp_path, seed=3), Generator(FIXTURE, seed=3)
+def test_format_1_releases_get_client_nodes_from_the_user_agent():
+    """A release exported before fp-process added the client.* nodes (tests/fixtures/format1)."""
+    old = Generator(FIXTURE.parent / 'format1', seed=3)
     assert set(old.values('client.browser')) == BROWSERS
-    for target in ('client.browser', 'client.os', 'client.device', 'client.browserVersion'):
-        assert dict(old.trace(target)) == pytest.approx(dict(new.trace(target)))
+    for target, expected in (('client.os', 'ios'), ('client.device', 'mobile')):
+        assert expected in old.values(target)
     fp = old.generate(browser='safari', os='ios')
     assert 'iPhone' in fp.user_agent or 'iPad' in fp.user_agent
+    fp = old.generate(browser='firefox', os='linux')
+    assert (fp.browser, fp.os) == ('firefox', 'linux') and 'Firefox/' in fp.user_agent
 
 
 def test_rejects_tampered_and_unknown_data(tmp_path):

@@ -97,38 +97,16 @@ test(
 		),
 );
 
-test("format 1 data derives browser and OS from the recorded user agents", {
-	skip: !process.env.BROWSERFORGE_COMPACT_FIXTURE,
-}, () => {
-	const source = process.env.BROWSERFORGE_COMPACT_FIXTURE;
-	const directory = mkdtempSync(join(tmpdir(), "browserforge-format-1-"));
-	try {
-		const fingerprint = JSON.parse(
-			gunzipSync(readFileSync(join(source, "fingerprint.json.gz"))),
-		);
-		fingerprint.nodes = fingerprint.nodes.filter(
-			(node) => !node.name.startsWith("client."),
-		);
-		writeFileSync(
-			join(directory, "fingerprint.json.gz"),
-			gzipSync(JSON.stringify(fingerprint)),
-		);
-		for (const name of ["headers.json.gz", "headers-order.json"]) {
-			writeFileSync(join(directory, name), readFileSync(join(source, name)));
-		}
-		writeFileSync(
-			join(directory, "manifest.json"),
-			JSON.stringify({ format: 1 }),
-		);
-
-		const generator = new Generator({ data: directory, seed: 42 });
-		const result = generator.generate({ browser: "firefox", os: "linux" });
-		assert.equal(result.browser, "firefox");
-		assert.equal(result.os, "linux");
-		assert.match(result.userAgent, /Firefox\//);
-	} finally {
-		rmSync(directory, { recursive: true });
-	}
+test("format 1 data derives browser and OS from the recorded user agents", () => {
+	// A release exported before fp-process added the client.* nodes.
+	const generator = new Generator({
+		data: join(raw, "..", "format1"),
+		seed: 42,
+	});
+	const result = generator.generate({ browser: "firefox", os: "linux" });
+	assert.equal(result.browser, "firefox");
+	assert.equal(result.os, "linux");
+	assert.match(result.userAgent, /Firefox\//);
 });
 
 test("conditions distinguish equality, alternatives, and missing nodes", () => {

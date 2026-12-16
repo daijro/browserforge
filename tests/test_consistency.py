@@ -42,6 +42,9 @@ def test_contradictions_are_caught(generator):
     )
     assert 'desktop with a phone-sized screen' in _broken(chrome, set_screen(width=384, availWidth=384))
     assert 'desktop window with no outer size' in _broken(chrome, set_screen(outerWidth=0))
+    assert 'desktop window larger than its screen' in _broken(chrome, set_screen(outerWidth=99999))
+    assert 'desktop window too small to browse in' in _broken(chrome, set_screen(outerWidth=159, outerHeight=27))
+    assert 'window with no page area' in _broken(chrome, set_screen(innerHeight=0))
     assert 'impossible deviceMemory' in _broken(firefox, set_node('deviceMemory', 8))
     assert 'client hints outside Chromium' in _broken(firefox, lambda fp: fp.headers.__setitem__('sec-ch-ua', '"x"'))
     assert 'Chromium without userAgentData' in _broken(chrome, set_node('userAgentData', None))
@@ -57,3 +60,16 @@ def test_contradictions_are_caught(generator):
         chrome, set_node('navigator.language', 'xx-XX')
     )
     assert 'no fonts' in _broken(chrome, set_node('fonts', []))
+
+
+def test_opera_reports_its_own_version_and_chromiums(generator):
+    opera = generator.generate(browser='opera')
+    assert problems(opera) == []
+    brands = opera.nodes['userAgentData']['brands']
+    chromium = next(b for b in brands if b['brand'] == 'Chromium')
+    if chromium['version'] == str(opera.browser_version):
+        pytest.skip('the fixture Opera runs a Chromium of its own version')
+    wrong = [{**b, 'version': str(opera.browser_version)} if b['brand'] == 'Chromium' else b for b in brands]
+    assert 'userAgentData brand version differs from the user agent' in _broken(
+        opera, lambda fp: fp.nodes['userAgentData'].__setitem__('brands', wrong)
+    )
