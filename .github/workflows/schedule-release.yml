@@ -1,0 +1,87 @@
+name: Schedule library releases
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: schedule-library-release
+  cancel-in-progress: false
+
+jobs:
+  schedule:
+    if: vars.LIBRARY_RELEASE_AT != ''
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ vars.LIBRARY_RELEASE_TAG }}
+      COMMIT: ${{ vars.LIBRARY_RELEASE_COMMIT }}
+    steps:
+      - name: Check the scheduled release time
+        id: schedule
+        env:
+          RELEASE_AT: ${{ vars.LIBRARY_RELEASE_AT }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os
+          import re
+          from datetime import datetime, timezone
+
+          try:
+              due = datetime.strptime(os.environ["RELEASE_AT"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+          except ValueError:
+              raise SystemExit("LIBRARY_RELEASE_AT must be a UTC timestamp such as 2027-01-04T15:00:00Z")
+          if datetime.now(timezone.utc) < due:
+              raise SystemExit(0)
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", os.environ["TAG"]):
+              raise SystemExit("LIBRARY_RELEASE_TAG must be vMAJOR.MINOR.PATCH")
+          if not re.fullmatch(r"[0-9a-f]{40}", os.environ["COMMIT"]):
+              raise SystemExit("LIBRARY_RELEASE_COMMIT must be a full lowercase Git commit SHA")
+          print("due=true")
+          PY
+      - uses: actions/checkout@v6
+        if: steps.schedule.outputs.due == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        if: steps.schedule.outputs.due == 'true'
+        with:
+          python-version: '3.12'
+      - name: Dispatch the release workflow at the scheduled tag
+        if: steps.schedule.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git merge-base --is-ancestor "$COMMIT" "$GITHUB_SHA"; then
+            echo "::error::The scheduled commit must be on the default branch."
+            exit 1
+          fi
+
+          existing=$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}" || true)
+          if [[ -n "$existing" && "$existing" != "$COMMIT" ]]; then
+            echo "::error::$TAG already points to another commit."
+            exit 1
+          fi
+          if [[ -n "$existing" ]] &&
+            [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null)" == false ]]; then
+            echo "$TAG has already been released."
+            exit 0
+          fi
+
+          git checkout --detach "$COMMIT"
+          python3 -m scripts.library_release_version "$TAG"
+          if [[ -z "$existing" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              --raw-field "ref=refs/tags/$TAG" --raw-field "sha=$COMMIT" >/dev/null
+          fi
+          active=$(gh run list --workflow release.yml --commit "$COMMIT" --json status \
+            --jq 'any(.[]; .status != "completed")')
+          if [[ "$active" == true ]]; then
+            echo "$TAG already has a release run in progress."
+          else
+            gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+          fi

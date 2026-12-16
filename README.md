@@ -7,7 +7,7 @@
         <img src="https://img.shields.io/github/license/daijro/browserforge.svg?color=yellow">
     </a>
     <a href="https://python.org/">
-        <img src="https://img.shields.io/badge/python-3.8&#8208;3.12-blue">
+        <img src="https://img.shields.io/badge/python-3.9%2B-blue">
     </a>
     <a href="https://pypi.org/project/browserforge/">
         <img alt="PyPI" src="https://img.shields.io/pypi/v/browserforge.svg?color=orange">
@@ -36,7 +36,7 @@
 
 BrowserForge is a browser header and fingerprint generator that mimics the frequency of different browsers, operating systems, and devices found in the wild.
 
-It is a reimplementation of [Apify's fingerprint-suite](https://github.com/apify/fingerprint-suite) in Python.
+BrowserForge started as a Python reimplementation of [Apify's fingerprint-suite](https://github.com/apify/fingerprint-suite). The Python and TypeScript generators use public Bayesian distributions trained by fp-process on observations classified as human. Whole-device sampling uses a separate, private export.
 
 ---
 
@@ -53,7 +53,6 @@ It is a reimplementation of [Apify's fingerprint-suite](https://github.com/apify
 ## Features
 
 - Uses a Bayesian generative network to mimic actual web traffic
-- Extremely fast runtime (0.1-0.2 miliseconds)
 - Easy and simple for humans to use
 - Extensive customization options for browsers, operating systems, devices, locales, and HTTP version
 - Written with type safety
@@ -62,9 +61,104 @@ It is a reimplementation of [Apify's fingerprint-suite](https://github.com/apify
 
 ## Installation
 
+Python 3.9 or newer
+
+```bash
+pip install browserforge
 ```
-pip install browserforge[all]
+
+Node.js 20 or newer
+
+```bash
+npm install browserforge-js browserforge-data
 ```
+
+Both libraries load the installed `browserforge-data` version. BrowserForge publishes the public model weekly on [GitHub Releases](https://github.com/daijro/browserforge/releases), PyPI, and npm. To take a new model with the same library version, update the data package and create a new generator.
+
+```bash
+pip install --upgrade browserforge-data
+npm install browserforge-data@latest
+```
+
+Pin the data version alongside the library for reproducible results. The npm data package is optional when you supply a local export.
+
+## Generate a fingerprint
+
+```python
+from browserforge import Generator, Screen
+
+generator = Generator(seed=42)
+fingerprint = generator.generate(
+    browser='firefox',
+    os='windows',
+    locale='en',
+    screen=Screen(min_width=1200),
+    conditions={'hardwareConcurrency': (4, 8, 12, 16)},
+)
+
+print(fingerprint.user_agent)
+print(fingerprint.get('videoCard.renderer'))
+print(fingerprint.headers)
+```
+
+```ts
+import { Generator } from "browserforge-js";
+
+const generator = new Generator({ seed: 42 });
+const fingerprint = generator.generate({
+  browser: "firefox",
+  os: "windows",
+  locale: "en",
+  screen: { minWidth: 1200 },
+  conditions: { hardwareConcurrency: new Set([4, 8, 12, 16]) },
+});
+
+console.log(fingerprint.userAgent);
+console.log(fingerprint.get("videoCard.renderer"));
+console.log(fingerprint.headers);
+```
+
+`fingerprint.nodes` contains the complete decoded sample. Fields available in a particular release are listed by `generator.nodes`. Examples include `userAgent`, `screen`, `videoCard`, `fonts`, `webgl`, and `cpu.arch`. Client metadata is available under `client.browser`, `client.browserVersion`, `client.os`, and `client.device`. The fingerprint also reports the data tag, source, and HTTP version. Serialize with `fingerprint.to_dict()` in Python or `JSON.stringify(fingerprint)` in TypeScript.
+
+Browser, OS, device, and locale accept one name or several alternatives. Use `Browser("firefox", min_version=150)` from `browserforge.headers` in Python or `{ name: "firefox", minVersion: 150 }` in TypeScript for major-version bounds. A regional locale like `en-US` matches that first language and `en` matches any English first language.
+
+Conditions accept a literal JSON value, a predicate, or alternatives. Supply a tuple, set, or frozenset for alternatives in Python and a `Set` in TypeScript. Lists or arrays match whole JSON arrays. Dotted paths use the longest matching node name and then access the remaining object keys or array indices.
+
+## Inspect distributions and generate headers
+
+| Operation | Python | TypeScript |
+| --- | --- | --- |
+| Values observed for a path | `g.values("videoCard.renderer")` | `g.values("videoCard.renderer")` |
+| Exact conditional probabilities | `g.trace("screen.width", browser="chrome")` | `g.trace("screen.width", { browser: "chrome" })` |
+| Probability of meeting conditions | `g.probability(browser="firefox")` | `g.probability({ browser: "firefox" })` |
+| Ordered navigation headers | `g.headers(browser="chrome", http_version=2)` | `g.headers({ browser: "chrome", httpVersion: 2 })` |
+
+`trace` returns `[value, probability]` pairs in descending probability order. Headers generated with a fingerprint use its user agent, languages, and available client hints. Header generation accepts HTTP/1.1 and HTTP/2 where the corpus has coverage. Standalone `headers` treats `locale` as the ordered list of Accept-Language preferences.
+
+`InvalidNode` identifies an unknown network path. `InvalidConstraints` identifies a condition with no matching value. `RestrictiveConstraints` means the data cannot satisfy the conditions together. A seed in the range 0 to 2⁵³−1 reproduces the same draws across Python and TypeScript with the same data and calls.
+
+## Local exports and recorded devices
+
+Pass a raw fp-process release directory or an unpacked compact data release as `Generator("/path/to/release")` in Python or `new Generator({ data: "/path/to/release" })` in TypeScript. Both libraries also recognize `BROWSERFORGE_DATA`.
+
+To sample whole recorded devices, point `BROWSERFORGE_DEVICES` or the generator's `devices` option to the private release's `devices.jsonl.gz`. Call `generate(source="devices")` or `generate({ source: "devices" })`. Device-source `trace` reports an empirical distribution over the matching recordings. For a device recorded over HTTP/3, the fingerprint keeps the recording in its nodes and generates navigation headers for a supported HTTP version. The registry packages contain the public model files.
+
+The Python CLI reads the same corpus.
+
+```bash
+browserforge info
+browserforge generate --browser firefox --os windows --count 3 --seed 42
+browserforge trace screen.width --browser chrome
+browserforge headers --browser safari --http-version 2
+browserforge values videoCard.renderer
+browserforge compact /path/to/raw-release /path/to/compact-release
+```
+
+## Legacy Python API
+
+The examples below use the 1.x `HeaderGenerator`, `FingerprintGenerator`, and injectors. Convert a fingerprint from the new `Generator` with `fingerprint.to_legacy()`. Install `browserforge[all]` to enable the optional `orjson` serializer.
+
+See [Camoucore migration](MIGRATING.md) for the fpgen and fpgen-js API mapping, and [release setup](RELEASING.md) for the data pipeline.
 
 ---
 
@@ -493,7 +587,7 @@ fingerprint.generate(browser='chrome', os='windows')
 ## Injecting Fingerprints
 
 > [!WARNING]
-> Fingerprint injection in BrowserForge is deprecated. Please check out [Camoufox] instead.
+> Fingerprint injection in BrowserForge is deprecated. See [Camoufox](https://github.com/daijro/camoufox).
 
 BrowserForge is fully compatible with your existing Playwright and Pyppeteer code. You only have to change your context/page initialization.
 

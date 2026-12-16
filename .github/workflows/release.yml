@@ -1,0 +1,122 @@
+name: Release libraries
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+      - name: Check library and tag versions
+        id: version
+        run: python -m scripts.library_release_version "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+      - run: python -m pip install build pytest
+      - run: python -m pytest
+      - run: python -m scripts.golden --check
+      - run: python -m scripts.build_data_packages tests/fixtures/release
+      - run: npm --prefix typescript ci
+      - run: npm --prefix typescript test
+        env:
+          BROWSERFORGE_COMPACT_FIXTURE: ${{ github.workspace }}/build-data/npm
+      - name: Check that both registries serve production data
+        run: |
+          python -m pip install 'browserforge-data>=2026.12'
+          npm view 'browserforge-data@>=2026.12.0' version
+      - run: python -m build
+      - name: Build npm tarball
+        run: |
+          mkdir -p npm-dist
+          npm pack ./typescript --pack-destination npm-dist
+      - uses: actions/upload-artifact@v6
+        with:
+          name: library-pypi
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: library-npm
+          path: npm-dist/
+          if-no-files-found: error
+
+  pypi:
+    runs-on: ubuntu-latest
+    needs: build
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: library-pypi
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  npm:
+    runs-on: ubuntu-latest
+    needs: build
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: library-npm
+          path: npm-dist
+      - id: status
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: python3 -m scripts.check_release_package browserforge-js "$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Publish library
+        if: steps.status.outputs.published == 'false'
+        run: npm publish ./npm-dist/*.tgz --access public
+
+  github:
+    runs-on: ubuntu-latest
+    needs: [pypi, npm]
+    permissions:
+      contents: write
+    steps:
+      - name: Publish release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if draft=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == true ]]; then
+              gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          fi

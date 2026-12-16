@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    # Python 3.9 is supported by the package but is not built for Ubuntu 26.04,
+    # which is now the ubuntu-latest image.
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ['3.9', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --no-deps -e .
+      - run: python -m pip install pytest
+      - run: python -m pytest
+      - run: python -m scripts.golden --check
+
+  typescript:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['20', '24']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+      - run: python -m scripts.build_data_packages tests/fixtures/release
+      - run: npm --prefix typescript ci
+      - run: npm --prefix typescript test
+        env:
+          BROWSERFORGE_COMPACT_FIXTURE: ${{ github.workspace }}/build-data/npm

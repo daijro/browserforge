@@ -1,0 +1,47 @@
+{
+	"name": "browserforge-js",
+	"version": "2.0.0",
+	"description": "Browser fingerprints, request headers, and conditional distributions",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist",
+		"LICENSE",
+		"README.md"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"license": "Apache-2.0",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/daijro/browserforge.git",
+		"directory": "typescript"
+	},
+	"scripts": {
+		"build": "tsc",
+		"test": "npm run build && node --test test/*.test.mjs",
+		"prepack": "npm run build && node -e \"require('node:fs').copyFileSync('../LICENSE', 'LICENSE')\""
+	},
+	"peerDependencies": {
+		"browserforge-data": ">=2026.12.0"
+	},
+	"peerDependenciesMeta": {
+		"browserforge-data": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"@types/node": "20.19.9",
+		"typescript": "5.8.3"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
