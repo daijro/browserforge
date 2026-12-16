@@ -19,11 +19,17 @@ yet, it:
 2. downloads the manifest and the three allowlisted public model assets,
    verifies their sizes and SHA-256 hashes, and writes the compact model to
    `browserforge/data/` and `typescript/data/` (both gitignored);
-3. picks the version (see below) and writes it into `pyproject.toml`,
+3. generates 100,000 fingerprints from the model, half of them spread over
+   every browser, OS and device class it has, and checks each one agrees with
+   itself (`browserforge/core/consistency.py`: user agent vs client hints vs
+   platform, GPU vs OS, screen vs device, and so on). One contradiction stops
+   the release. Run the same audit on any model with
+   `python -m browserforge audit --data <dir> --count 100000`;
+4. picks the version (see below) and writes it into `pyproject.toml`,
    `browserforge.__version__`, and the npm package and lockfile;
-4. builds the wheel, sdist, and npm tarball, installs each in a clean
-   environment, and checks 100 fingerprints from each;
-5. publishes to PyPI and npm, then creates the `vX.Y.Z` tag and a GitHub
+5. builds the wheel, sdist, and npm tarball, installs each in a clean
+   environment, and checks fingerprints from each;
+6. publishes to PyPI and npm, then creates the `vX.Y.Z` tag and a GitHub
    release titled `BrowserForge X.Y.Z (model YYYY.MM.DD)` with the model files
    attached.
 

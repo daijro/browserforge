@@ -112,6 +112,13 @@ jobs:
             --pattern header-network-definition.zip \
             --pattern headers-order.json
           python -m scripts.build_data_packages "$source" --tag "$TAG"
+      - name: Audit 100,000 fingerprints from the model (any contradiction stops the release)
+        if: steps.needed.outputs.run == 'true'
+        run: |
+          python -m browserforge audit --count 100000 --seed 0 > audit.json || {
+            python -c "import json; r = json.load(open('audit.json')); print(f\"{r['failed']} of {r['count']} failed\"); [print(f\"::error::{v['count']}x {k}: {v['examples'][0]}\") for k, v in r['problems'].items()]"
+            exit 1
+          }
       - name: Pick the version
         id: version
         if: steps.needed.outputs.run == 'true'
@@ -122,7 +129,7 @@ jobs:
           python -m build --outdir pypi-dist
           mkdir -p npm-dist
           npm pack ./typescript --pack-destination npm-dist
-      - name: Check 100 fingerprints from each installed package
+      - name: Check fingerprints from each installed package
         if: steps.needed.outputs.run == 'true'
         env:
           TAG: ${{ steps.source.outputs.tag }}
@@ -143,18 +150,8 @@ jobs:
           g = Generator(seed=0)
           assert g.dataset.tag == os.environ['TAG']
           assert not g.dataset.has_devices
-          browsers = [browser for browser in g.values('client.browser') if browser]
-          assert browsers, 'No recognized browsers in the model'
-          for index in range(100):
-              browser = browsers[index % len(browsers)]
-              fp = g.generate(browser=browser)
-              assert fp.browser == browser
-              ua_header = 'user-agent' if fp.http_version == '2' else 'User-Agent'
-              assert fp.user_agent and fp.headers[ua_header] == fp.user_agent
-              primary, first = fp.get('navigator.language'), fp.get('navigator.languages.0')
-              if first and primary is not None:
-                  assert primary == first
           PY
+          venv/bin/python -m browserforge audit --count 2000 --seed 1 > /dev/null
           npm init -y >/dev/null
           npm install --no-audit --no-fund "$GITHUB_WORKSPACE"/npm-dist/*.tgz
           node --input-type=module - <<'JS'

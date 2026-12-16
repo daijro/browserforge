@@ -106,6 +106,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p = sub.add_parser('info', help='what the data release holds')
     _common(p)
 
+    p = sub.add_parser('audit', help='generate fingerprints and check each agrees with itself; exit 1 on any failure')
+    _common(p)
+    p.add_argument('--count', type=int, default=10000)
+
     p = sub.add_parser('compact', help='write a release as the compact files the packages bundle')
     p.add_argument('release', help='a release directory, as fp-process publishes it')
     p.add_argument('out')
@@ -123,6 +127,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(json.dumps(manifest['files'], indent=1))
             return 0
         generator = Generator(args.data, devices=args.devices, seed=args.seed)
+        if args.command == 'audit':
+            from .core.consistency import audit
+
+            report = audit(generator, args.count)
+            print(json.dumps(report, indent=1, ensure_ascii=False))
+            return 1 if report['failed'] else 0
         if args.command == 'generate':
             kwargs = _kwargs(args)
             for _ in range(args.count):

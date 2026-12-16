@@ -1,0 +1,197 @@
+"""Checks that a fingerprint agrees with itself, the way a real browser on a real device does.
+
+Every rule is a contradiction no stock browser shows: a user agent naming another OS than the
+client hints, a Direct3D renderer under Linux, a phone-sized desktop screen, a Firefox reporting
+deviceMemory. Generated fingerprints are audited with these before every release (`python -m
+browserforge audit`), and a release with any failure does not ship.
+"""
+
+import re
+from typing import Any, Dict, List, Optional
+
+from .useragent import parse as parse_ua
+
+CHROMIUM = ('chrome', 'edge', 'opera')
+UA_PLATFORM = {'windows': 'Windows', 'macos': 'macOS', 'linux': 'Linux', 'android': 'Android', 'chromeos': 'Chrome OS'}
+VENDOR = {'chrome': 'Google Inc.', 'edge': 'Google Inc.', 'opera': 'Google Inc.', 'firefox': '', 'safari': 'Apple Computer, Inc.'}
+DEVICE_MEMORY = (0.25, 0.5, 1, 2, 4, 8, 16, 32)
+D3D = re.compile(r'Direct3D|D3D1[01]|D3D9')
+APPLE_GPU = re.compile(r'\bApple (M\d|GPU)')
+MOBILE_GPU = re.compile(r'Adreno|Mali-|PowerVR|Immortalis')
+# Chromium rebuilds that name themselves in the user agent or the brands: real browsers, but not the
+# Chrome, Edge or Opera the fingerprint says it is.
+REBRANDED = re.compile(r'YaBrowser|Yandex|SamsungBrowser|Samsung Internet|UCBrowser|Vivaldi|Brave|Whale|Yowser|Arc/|DuckDuckGo|MiuiBrowser|HuaweiBrowser|QQBrowser|Silk/')
+STOCK_BRANDS = {'chrome': ('Google Chrome',), 'edge': ('Microsoft Edge',), 'opera': ('Opera', 'Opera GX')}
+
+
+def _platform_ok(os: Optional[str], platform: Any) -> bool:
+    if not isinstance(platform, str):
+        return True
+    if os == 'windows':
+        return platform == 'Win32'
+    if os == 'macos':
+        return platform == 'MacIntel'
+    if os in ('linux', 'android', 'chromeos'):
+        return platform.startswith('Linux') or (os == 'chromeos' and platform.startswith('CrOS'))
+    if os == 'ios':
+        return platform in ('iPhone', 'iPad', 'MacIntel')  # MacIntel: an iPad asking for desktop sites
+    return True
+
+
+def problems(fp: Any) -> List[str]:
+    """Every contradiction in one fingerprint (a browserforge Fingerprint); [] when it is consistent."""
+    nodes: Dict[str, Any] = fp.nodes
+    out: List[str] = []
+    ua, browser, os, device = fp.user_agent, fp.browser, fp.os, fp.device
+    if not isinstance(ua, str) or not ua:
+        return ['no user agent']
+    headers = {name.lower(): value for name, value in fp.headers.items()}
+
+    # The user agent, the client.* conclusions and the navigator agree.
+    p_browser, p_major, p_os, p_device = parse_ua(ua)
+    desktop_ipad = os == 'ios' and p_os == 'macos' and browser == 'safari'
+    if p_browser != browser:
+        out.append('user agent names another browser')
+    if p_os != os and not desktop_ipad:
+        out.append('user agent names another OS')
+    if p_major is not None and fp.browser_version is not None and p_major != fp.browser_version:
+        out.append('user agent names another version')
+    if device == 'mobile' and p_device != 'mobile':
+        out.append('phone with a desktop user agent')
+    if device == 'desktop' and p_device == 'mobile':
+        out.append('desktop with a phone user agent')
+    if headers.get('user-agent') != ua:
+        out.append('user-agent header differs')
+    if nodes.get('userAgent') != ua:
+        out.append('navigator.userAgent differs')
+    if not _platform_ok(os, nodes.get('platform')):
+        out.append('navigator.platform names another OS')
+    vendor = nodes.get('vendor')
+    if browser in VENDOR and isinstance(vendor, str) and vendor != VENDOR[browser]:
+        out.append('navigator.vendor of another browser')
+    if browser != 'firefox' and nodes.get('oscpu'):
+        out.append('oscpu outside Firefox')
+    memory = nodes.get('deviceMemory')
+    if memory is not None and (browser in ('firefox', 'safari') or memory not in DEVICE_MEMORY):
+        out.append('impossible deviceMemory')
+    cores = nodes.get('hardwareConcurrency')
+    if cores is not None and not (isinstance(cores, int) and 1 <= cores <= 256):
+        out.append('impossible hardwareConcurrency')
+
+    # Client hints exist in Chromium only, and say what the user agent says.
+    ua_data = nodes.get('userAgentData')
+    hints = {k: v for k, v in headers.items() if k.startswith('sec-ch-ua')}
+    if browser in CHROMIUM:
+        if fp.http_version == '2' and os != 'ios' and 'sec-ch-ua' not in hints:
+            out.append('Chromium without client hints')
+        expected = UA_PLATFORM.get(os or '')
+        if os != 'ios' and not (isinstance(ua_data, dict) and ua_data.get('brands')):
+            out.append('Chromium without userAgentData')
+        stock = STOCK_BRANDS.get(browser or '', ())
+        for source, versions in (
+            ('userAgentData', [b.get('version') for b in (ua_data or {}).get('brands') or []
+                               if isinstance(b, dict) and b.get('brand') in (*stock, 'Chromium')]
+             if isinstance(ua_data, dict) else []),
+            ('sec-ch-ua', re.findall(r'"(?:Chromium|' + '|'.join(map(re.escape, stock)) + r')";v="(\d+)"',
+                                     hints.get('sec-ch-ua', '')) if stock else []),
+        ):  # fmt: skip
+            if fp.browser_version is not None and any(str(v).split('.')[0] != str(fp.browser_version) for v in versions):
+                out.append(f'{source} brand version differs from the user agent')
+        if isinstance(ua_data, dict):
+            if expected and ua_data.get('platform') not in (None, '', expected):
+                out.append('userAgentData.platform names another OS')
+            if 'mobile' in ua_data and ua_data['mobile'] != (device == 'mobile'):
+                out.append('userAgentData.mobile contradicts the device')
+        brands = [b.get('brand', '') for b in ua_data.get('brands') or [] if isinstance(b, dict)] if isinstance(ua_data, dict) else []
+        if REBRANDED.search(ua) or any(REBRANDED.search(b) for b in brands):
+            out.append('rebranded Chromium')
+        elif brands and browser in STOCK_BRANDS and not any(b in STOCK_BRANDS[browser] for b in brands):
+            out.append(f'brands without {STOCK_BRANDS[browser][0]}')
+        if expected and 'sec-ch-ua-platform' in hints and hints['sec-ch-ua-platform'] != f'"{expected}"':
+            out.append('sec-ch-ua-platform names another OS')
+        if 'sec-ch-ua-mobile' in hints and hints['sec-ch-ua-mobile'] != ('?1' if device == 'mobile' else '?0'):
+            out.append('sec-ch-ua-mobile contradicts the device')
+    else:
+        if hints:
+            out.append('client hints outside Chromium')
+        if isinstance(ua_data, dict) and ua_data.get('brands'):
+            out.append('userAgentData outside Chromium')
+
+    # Languages.
+    languages, language = nodes.get('navigator.languages'), nodes.get('navigator.language')
+    if isinstance(languages, list) and languages and language and languages[0] != language:
+        out.append('navigator.language is not the first of navigator.languages')
+    accept = headers.get('accept-language')
+    if isinstance(language, str) and accept:
+        if accept.split(',')[0].split(';')[0].strip().split('-')[0].lower() != language.split('-')[0].lower():
+            out.append('accept-language leads with another language')
+
+    # Screen and window.
+    screen = nodes.get('screen') if isinstance(nodes.get('screen'), dict) else {}
+    width, height = screen.get('width') or 0, screen.get('height') or 0
+    if screen:
+        if (screen.get('availWidth') or 0) > width or (screen.get('availHeight') or 0) > height:
+            out.append('available screen larger than the screen')
+        if device == 'desktop' and 0 < width < 600:
+            out.append('desktop with a phone-sized screen')
+        if device == 'mobile' and width > 1100:
+            out.append('phone with a desktop-sized screen')
+        if device == 'desktop' and not (screen.get('outerWidth') and screen.get('outerHeight')):
+            out.append('desktop window with no outer size')
+        if (screen.get('devicePixelRatio') or 1) <= 0:
+            out.append('impossible devicePixelRatio')
+    if device in ('mobile', 'tablet') and nodes.get('maxTouchPoints') == 0:
+        out.append(f'{device} without touch')
+
+    # The GPU belongs to the OS and the browser.
+    card = nodes.get('videoCard') if isinstance(nodes.get('videoCard'), dict) else {}
+    renderer = f"{card.get('vendor') or ''} {card.get('renderer') or ''}"
+    if D3D.search(renderer) and os != 'windows':
+        out.append('Direct3D renderer outside Windows')
+    if APPLE_GPU.search(renderer) and os not in ('macos', 'ios'):
+        out.append('Apple GPU outside Apple systems')
+    if 'Mesa' in renderer and os in ('windows', 'macos', 'ios'):
+        out.append(f'Mesa renderer on {os}')
+    if MOBILE_GPU.search(renderer) and device == 'desktop' and os in ('windows', 'macos'):
+        out.append('phone GPU on a desktop')
+    if browser == 'safari' and card.get('renderer') and 'Apple' not in renderer:
+        out.append('Safari on a non-Apple GPU')
+    if (card.get('renderer') or '').strip() == 'Brave':
+        out.append("Brave's masked renderer")
+
+    fonts = nodes.get('fonts')
+    if fonts is not None and not fonts:
+        out.append('no fonts')
+    return out
+
+
+def audit(generator: Any, count: int) -> Dict[str, Any]:
+    """Generates `count` fingerprints, half unconstrained and half cycling through every browser, OS
+    and device class the data has, and checks each. Returns counts and a few examples per problem."""
+    classes = []
+    for browser in generator.values('client.browser'):
+        for os in generator.values('client.os'):
+            for device in generator.values('client.device'):
+                if browser and os and device and generator.probability(browser=browser, os=os, device=device) > 0:
+                    classes.append({'browser': browser, 'os': os, 'device': device})
+    failures: Dict[str, List[str]] = {}
+    failed = 0
+    for i in range(count):
+        spec = classes[(i // 2) % len(classes)] if classes and i % 2 else {}
+        fp = generator.generate(**spec)
+        found = problems(fp)
+        for key in ('browser', 'os', 'device'):
+            if key in spec and getattr(fp, key) != spec[key]:
+                found.append(f'{key} constraint ignored')
+        if found:
+            failed += 1
+        for problem in found:
+            examples = failures.setdefault(problem, [])
+            examples.append(f'{fp.browser}/{fp.os}/{fp.device}: {fp.user_agent}')
+    return {
+        'count': count,
+        'classes': len(classes),
+        'failed': failed,
+        'problems': {name: {'count': len(ex), 'examples': ex[:3]} for name, ex in
+                     sorted(failures.items(), key=lambda kv: -len(kv[1]))},  # fmt: skip
+    }
