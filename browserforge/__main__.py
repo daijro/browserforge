@@ -56,7 +56,7 @@ def _filters(parser: argparse.ArgumentParser) -> None:
 
 
 def _common(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument('--data', help='data directory (default: BROWSERFORGE_DATA, then browserforge-data)')
+    parser.add_argument('--data', help='data directory (default: BROWSERFORGE_DATA, then the bundled model)')
     parser.add_argument('--devices', help='devices.jsonl.gz of real devices, for --source devices')
     parser.add_argument('--seed', type=int, help='seed for reproducible draws')
 
@@ -106,16 +106,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p = sub.add_parser('info', help='what the data release holds')
     _common(p)
 
-    p = sub.add_parser('compact', help='write a release as the compact files browserforge-data ships')
+    p = sub.add_parser('compact', help='write a release as the compact files the packages bundle')
     p.add_argument('release', help='a release directory, as fp-process publishes it')
     p.add_argument('out')
 
     for name in ('update', 'remove'):
-        sub.add_parser(name, help='deprecated: the data is the browserforge-data package')
+        sub.add_parser(name, help='deprecated: the data is bundled with the package')
 
     args = parser.parse_args(argv)
     if args.command in ('update', 'remove'):
-        print('DEPRECATED: BrowserForge data is the browserforge-data package; nothing to download.')
+        print('DEPRECATED: BrowserForge data is bundled with the package; nothing to download.')
         return 0
     try:
         if args.command == 'compact':

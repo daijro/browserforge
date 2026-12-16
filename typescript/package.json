@@ -12,6 +12,7 @@
 	"types": "./dist/index.d.ts",
 	"files": [
 		"dist",
+		"data",
 		"LICENSE",
 		"README.md"
 	],
@@ -28,14 +29,6 @@
 		"build": "tsc",
 		"test": "npm run build && node --test test/*.test.mjs",
 		"prepack": "npm run build && node -e \"require('node:fs').copyFileSync('../LICENSE', 'LICENSE')\""
-	},
-	"peerDependencies": {
-		"browserforge-data": ">=2026.12.0"
-	},
-	"peerDependenciesMeta": {
-		"browserforge-data": {
-			"optional": true
-		}
 	},
 	"devDependencies": {
 		"@types/node": "20.19.9",

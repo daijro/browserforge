@@ -70,17 +70,17 @@ pip install browserforge
 Node.js 20 or newer
 
 ```bash
-npm install browserforge-js browserforge-data
+npm install browserforge-js
 ```
 
-Both libraries load the installed `browserforge-data` version. BrowserForge publishes the public model weekly on [GitHub Releases](https://github.com/daijro/browserforge/releases), PyPI, and npm. To take a new model with the same library version, update the data package and create a new generator.
+Both packages bundle the same fingerprint and header model. It is retrained every week from real, human-classified browser recordings and released as a new patch version on PyPI, npm, and [GitHub Releases](https://github.com/daijro/browserforge/releases) (each release names its model, and attaches its files). Upgrade to take the newest model, and pin an exact version for reproducible fingerprints.
 
 ```bash
-pip install --upgrade browserforge-data
-npm install browserforge-data@latest
+pip install --upgrade browserforge
+npm install browserforge-js@latest
 ```
 
-Pin the data version alongside the library for reproducible results. The npm data package is optional when you supply a local export.
+To use other data, pass a data directory to the generator or set `BROWSERFORGE_DATA`.
 
 ## Generate a fingerprint
 

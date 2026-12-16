@@ -131,8 +131,8 @@ class Generator:
     """Generates fingerprints and headers from a data release.
 
     Parameters:
-        data: a data directory or a Dataset (default: BROWSERFORGE_DATA, then the browserforge-data
-            package).
+        data: a data directory or a Dataset (default: BROWSERFORGE_DATA, then the model bundled
+            with the package).
         devices: a devices.jsonl.gz of real devices, for source="devices".
         seed: an integer for reproducible draws; the TypeScript library draws the same with it.
     """

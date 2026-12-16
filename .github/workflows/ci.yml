@@ -45,8 +45,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: typescript/package-lock.json
-      - run: python -m scripts.build_data_packages tests/fixtures/release
+      - run: python -m scripts.build_data_packages tests/fixtures/release --out build-data/fixture
       - run: npm --prefix typescript ci
       - run: npm --prefix typescript test
         env:
-          BROWSERFORGE_COMPACT_FIXTURE: ${{ github.workspace }}/build-data/npm
+          BROWSERFORGE_COMPACT_FIXTURE: ${{ github.workspace }}/build-data/fixture

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
-import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { dirname, extname, join } from "node:path";
 import { gunzipSync, inflateRawSync } from "node:zlib";
 import { DataError } from "./errors.js";
@@ -17,7 +17,6 @@ type Manifest = {
 type HeaderOrder = Record<string, string[]>;
 type Device = { nodes?: Nodes; client?: Nodes };
 
-const require = createRequire(import.meta.url);
 const compact = [
 	"fingerprint.json.gz",
 	"headers.json.gz",
@@ -42,14 +41,12 @@ function isFile(path: string): boolean {
 function locate(directory?: string): string {
 	const explicit = directory ?? process.env.BROWSERFORGE_DATA;
 	if (explicit) return explicit;
-	try {
-		return dirname(require.resolve("browserforge-data/manifest.json"));
-	} catch (error) {
-		throw new DataError(
-			"Install browserforge-data or point BROWSERFORGE_DATA at a data directory.",
-			{ cause: error },
-		);
-	}
+	// Release builds put the weekly model in <package>/data, beside dist/.
+	const bundled = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
+	if (isFile(join(bundled, compact[0]))) return bundled;
+	throw new DataError(
+		"This browserforge-js build has no bundled data (source checkouts have none). Install a release, or point BROWSERFORGE_DATA at a data directory.",
+	);
 }
 
 function jsonFile<T>(path: string): T {

@@ -1,8 +1,8 @@
 # Migrate Camoucore from fpgen
 
-Install `browserforge` in the Python launchers and `browserforge-js` plus
-`browserforge-data` in the TypeScript launchers. Pin the same data release in
-both environments. Use a long-lived generator per selected data directory.
+Install `browserforge` in the Python launchers and `browserforge-js` in the
+TypeScript launchers. Each release bundles the weekly model, so pin the same
+version in both environments to get the same model. Use a long-lived generator per selected data directory.
 
 | Current usage | BrowserForge |
 | --- | --- |

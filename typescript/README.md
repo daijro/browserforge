@@ -3,7 +3,7 @@
 Generate browser fingerprints and navigation headers with the CamouBrowser corpus.
 
 ```bash
-npm install browserforge-js browserforge-data
+npm install browserforge-js
 ```
 
 ```ts
@@ -15,7 +15,9 @@ console.log(fingerprint.userAgent, fingerprint.headers);
 console.log(generator.trace("screen.width", { browser: "firefox" }));
 ```
 
-Requires Node.js 20 or newer. Supply a raw or compact data directory with
-`new Generator({ data: "/path/to/release" })` or `BROWSERFORGE_DATA`. See the
+Requires Node.js 20 or newer. The package bundles the weekly model, the same
+one the Python package ships. To use other data, supply a raw or compact data
+directory with `new Generator({ data: "/path/to/release" })` or
+`BROWSERFORGE_DATA`. See the
 [BrowserForge documentation](https://github.com/daijro/browserforge#readme) for
 conditions, recorded devices, and the Python API.
