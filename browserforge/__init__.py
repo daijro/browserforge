@@ -5,8 +5,8 @@
     fp = Generator().generate(browser='firefox', os='windows')
     fp.user_agent, fp.headers, fp.nodes['screen'], fp.get('videoCard.renderer')
 
-The data is the CamouBrowser fingerprint corpus (fp-process), published as the browserforge-data
-package. BrowserForge 1's FingerprintGenerator and HeaderGenerator remain, on the same data.
+The data is a model trained weekly on the CamouBrowser fingerprint corpus (fp-process) and bundled
+with each release. BrowserForge 1's FingerprintGenerator and HeaderGenerator remain, on the same data.
 """
 
 from .core.dataset import Dataset

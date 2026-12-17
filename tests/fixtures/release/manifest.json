@@ -1,18 +1,19 @@
 {
  "tag": "2026.12.01",
  "format": 2,
- "pipeline": 10,
+ "pipeline": 11,
  "window": {
   "start": "2026-09-02T00:00:00+00:00",
   "end": "2026-12-02T00:00:00+00:00"
  },
  "records": 1500,
  "devices": 1500,
+ "excluded": {},
  "browserforge": {
   "k": 5,
   "records": 1500,
   "devices": 1500,
-  "header_devices": 1300,
+  "header_devices": 1456,
   "user_agents": 20,
   "browsers": [
    "chrome/158.0.0.0|2",
@@ -21,10 +22,21 @@
    "firefox/152.0|2",
    "edge/158.0.0.0|2",
    "safari/26.0|2",
-   "safari/18.0|2"
+   "safari/18.0|2",
+   "chrome/157.0.0.0|1",
+   "chrome/158.0.0.0|1",
+   "firefox/152.0|1",
+   "firefox/153.0|1",
+   "edge/158.0.0.0|1",
+   "safari/18.0|1",
+   "safari/26.0|1"
   ],
   "fingerprint_nodes": [
    "userAgent",
+   "client.browser",
+   "client.browserVersion",
+   "client.os",
+   "client.device",
    "userAgentData",
    "appCodeName",
    "appName",
@@ -51,23 +63,25 @@
    "hardwareConcurrency",
    "deviceMemory",
    "screen",
+   "network.navigationHeaderOrder",
+   "windowFrame",
    "webgl",
+   "gpu.model",
    "gpu.class",
    "battery",
-   "gpu.model",
-   "display.hz",
-   "network.navigationHeaderOrder",
-   "client.browser",
-   "client.browserVersion",
-   "client.os",
-   "client.device"
+   "display.hz"
   ],
   "left_out": {
    "fingerprint": [],
    "header": []
   },
+  "incomplete_classes": {},
   "values": {
    "userAgent": 20,
+   "client.browser": 5,
+   "client.browserVersion": 7,
+   "client.os": 5,
+   "client.device": 2,
    "userAgentData": 11,
    "appCodeName": 1,
    "appName": 1,
@@ -86,28 +100,24 @@
    "audioCodecs": 1,
    "videoCodecs": 2,
    "multimediaDevices": 1,
-   "fonts": 46,
+   "fonts": 53,
    "navigator.languages": 4,
    "navigator.language": 4,
    "cpu.arch": 2,
-   "videoCard": 23,
-   "hardwareConcurrency": 6,
+   "videoCard": 27,
+   "hardwareConcurrency": 7,
    "deviceMemory": 3,
-   "screen": 39,
-   "webgl": 2,
-   "gpu.class": 6,
-   "battery": 2,
-   "gpu.model": 12,
-   "display.hz": 3,
+   "screen": 16,
    "network.navigationHeaderOrder": 3,
-   "client.browser": 5,
-   "client.browserVersion": 7,
-   "client.os": 5,
-   "client.device": 2
+   "windowFrame": 7,
+   "webgl": 27,
+   "gpu.model": 14,
+   "gpu.class": 7,
+   "battery": 2,
+   "display.hz": 3
   }
  },
- "browserforge_library": "1.2.4",
- "verified_samples": 12,
+ "browserforge_library": "2",
  "lists": {
   "browsers": [
    "chrome/158.0.0.0|2",
@@ -116,27 +126,34 @@
    "firefox/152.0|2",
    "edge/158.0.0.0|2",
    "safari/26.0|2",
-   "safari/18.0|2"
+   "safari/18.0|2",
+   "chrome/157.0.0.0|1",
+   "chrome/158.0.0.0|1",
+   "firefox/152.0|1",
+   "firefox/153.0|1",
+   "edge/158.0.0.0|1",
+   "safari/18.0|1",
+   "safari/26.0|1"
   ],
   "user_agents": [
    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
-   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0",
    "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/604.1",
    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:152.0) Gecko/20100101 Firefox/152.0",
    "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
-   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/604.1",
-   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
-   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
-   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36 OPR/123.0.0.0",
-   "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
    "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
-   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+   "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36 OPR/123.0.0.0",
    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/604.1",
+   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:152.0) Gecko/20100101 Firefox/152.0",
    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:153.0) Gecko/20100101 Firefox/153.0"
   ],
@@ -149,6 +166,8 @@
    "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
    "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
    "ANGLE (Intel, Intel(R) UHD Graphics 620, OpenGL 4.6)",
+   "ANGLE (Mesa, llvmpipe (LLVM 19.1.7, 256 bits), OpenGL 4.6)",
+   "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
    "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660, OpenGL 4.6)",
    "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
    "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
@@ -161,9 +180,11 @@
    "Intel(R) UHD Graphics 620",
    "Intel(R) UHD Graphics 620, or similar",
    "Mali-G78",
+   "Microsoft Basic Render Driver, or similar",
    "NVIDIA GeForce GTX 1660",
    "NVIDIA GeForce RTX 3060, or similar",
-   "NVIDIA GeForce RTX 4070, or similar"
+   "NVIDIA GeForce RTX 4070, or similar",
+   "llvmpipe (LLVM 19.1.7, 256 bits)"
   ]
  },
  "files": {
@@ -172,36 +193,32 @@
    "sha256": "1a859748f3f068fee1427b8d8d58be5c59b59b3d34e55cb523fe40f97ce69e06"
   },
   "browserforge/browser-helper-file.json": {
-   "bytes": 137,
-   "sha256": "78afd69fc34d0babedd4a8b80b36835fe97e7e9c82009e56b2be514f2973e28d"
+   "bytes": 273,
+   "sha256": "c109717409423a7c6b382df55b0eed34cf4c5c895c775abdb01af89459e5020e"
   },
   "browserforge/fingerprint-network-definition.zip": {
-   "bytes": 20622,
-   "sha256": "d1b6a65b5fe5af2049540eb24c40f16bf7a4ec3f68ac60f1bb77dc60e7b39383"
+   "bytes": 21053,
+   "sha256": "26e8ceff688c86a7349b32ba66c7e4e086c71463ae526dc6a635b5a65782334d"
   },
   "browserforge/header-network-definition.zip": {
-   "bytes": 7245,
-   "sha256": "78a26b02bcd014f98617bed6e33ff64a205627eef3cb97943d4cdcf6640a5cb9"
+   "bytes": 12926,
+   "sha256": "1ec001f2c84b09e89491a34f49597623f8c58396ca66894f5883eb16a1e16eb3"
   },
   "browserforge/headers-order.json": {
    "bytes": 2807,
    "sha256": "44c9fce505bf4c91048fdbfc4e71f1e21b9978d5b47e8f352b618e478bb83deb"
   },
   "browserforge/input-network-definition.zip": {
-   "bytes": 1061,
-   "sha256": "da05f9f940acc83699662e8514f20769701ab1ab4dca57cad34bc94754c0ab38"
-  },
-  "camoufox-fingerprint-datapoints-2026.12.01.tar.gz": {
-   "bytes": 30571,
-   "sha256": "7a75bf53d0c3f7b1961660335f77652e34852251779d69a85fad26bfa1291955"
+   "bytes": 1485,
+   "sha256": "67c02bb534f157055e425e3d3fa932f927e7f25ffa7547992c389f2675d0c5c8"
   },
   "devices.jsonl.gz": {
-   "bytes": 135019,
-   "sha256": "0f14156daee2e168c05d44a4a9ba2995bf159841903c6894131b2422105ccde1"
+   "bytes": 144642,
+   "sha256": "1429fe04b3e209c9bbb4d3b6f19f32bbc32a0e9480aaade6a89c310e938536da"
   },
   "devices.parquet": {
-   "bytes": 97173,
-   "sha256": "5913afb538ccbaaccf07a358f60fae4506a94bcc81e71c40261c744e23ff12ca"
+   "bytes": 106555,
+   "sha256": "0a05443197e2153f95aa8e3a19a211e8408e0dfb92174e37f1e800f81788400c"
   }
  },
  "public": [
@@ -209,7 +226,6 @@
   "browserforge/fingerprint-network-definition.zip",
   "browserforge/header-network-definition.zip",
   "browserforge/headers-order.json",
-  "browserforge/input-network-definition.zip",
-  "camoufox-fingerprint-datapoints-2026.12.01.tar.gz"
+  "browserforge/input-network-definition.zip"
  ]
 }

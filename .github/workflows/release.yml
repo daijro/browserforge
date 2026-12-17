@@ -1,22 +1,32 @@
-name: Release libraries
+name: Release
+
+# One release publishes `browserforge` to PyPI and `browserforge-js` to npm, each with the newest
+# fp-process model embedded. The daily check releases once per new weekly model; run it by hand to
+# ship code changes with the current model.
 
 on:
-  push:
-    tags: ['v*']
+  schedule:
+    # fp-process exports on Mondays. Poll daily to pick up late exports.
+    - cron: '29 14 * * *'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: fp-process release tag (defaults to the latest published release)
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: library-release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
   build:
-    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     runs-on: ubuntu-latest
     outputs:
+      tag: ${{ steps.source.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v6
@@ -30,47 +40,173 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: typescript/package-lock.json
-      - name: Check library and tag versions
-        id: version
-        run: python -m scripts.library_release_version "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
-      - run: python -m pip install build pytest
-      - run: python -m pytest
-      - run: python -m scripts.golden --check
-      - run: python -m scripts.build_data_packages tests/fixtures/release
-      - run: npm --prefix typescript ci
-      - run: npm --prefix typescript test
+      - name: Find upstream release
+        id: source
         env:
-          BROWSERFORGE_COMPACT_FIXTURE: ${{ github.workspace }}/build-data/npm
-      - name: Check that both registries serve production data
+          GH_TOKEN: ${{ secrets.FP_PROCESS_READ_TOKEN }}
+          SOURCE_REPO: CamouBrowser/fp-process
+          REQUESTED_TAG: ${{ inputs.tag }}
         run: |
-          python -m pip install 'browserforge-data>=2026.12'
-          npm view 'browserforge-data@>=2026.12.0' version
-      - run: python -m build
-      - name: Build npm tarball
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Set FP_PROCESS_READ_TOKEN with read access to fp-process releases."
+            exit 1
+          fi
+          tag="$REQUESTED_TAG"
+          if [[ -z "$tag" ]]; then
+            tag=$(gh release list --repo "$SOURCE_REPO" --exclude-drafts --exclude-pre-releases \
+              --limit 100 --json tagName \
+              --jq '[.[].tagName | select(test("^[0-9]{4}[.][0-9]{2}[.][0-9]{2}$"))] | max // empty')
+          fi
+          if [[ -z "$tag" ]]; then
+            echo 'fp-process has no published release yet.'
+            exit 0
+          fi
+          if [[ ! "$tag" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}$ ]]; then
+            echo "::error::Expected an fp-process tag in YYYY.MM.DD format."
+            exit 1
+          fi
+          published=$(gh release view "$tag" --repo "$SOURCE_REPO" --json isDraft,isPrerelease \
+            --jq '(.isDraft or .isPrerelease) | not')
+          if [[ "$published" != true ]]; then
+            echo "::error::The upstream release must be published as a stable release."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Skip a model that has already shipped
+        id: needed
+        if: steps.source.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.source.outputs.tag }}
         run: |
+          shipped=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 100 --json name \
+            --jq "any(.[]; .name | endswith(\"(model $TAG)\"))")
+          if [[ "$GITHUB_EVENT_NAME" == schedule && "$shipped" == true ]]; then
+            echo "Model $TAG has already been released."
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test the libraries
+        if: steps.needed.outputs.run == 'true'
+        run: |
+          python -m pip install build pytest
+          python -m pytest
+          python -m scripts.golden --check
+          python -m scripts.build_data_packages tests/fixtures/release --out build-data/fixture
+          npm --prefix typescript ci
+          BROWSERFORGE_COMPACT_FIXTURE="$GITHUB_WORKSPACE/build-data/fixture" npm --prefix typescript test
+      - name: Download and embed the model
+        if: steps.needed.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FP_PROCESS_READ_TOKEN }}
+          SOURCE_REPO: CamouBrowser/fp-process
+          TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          source="$RUNNER_TEMP/fp-process-release"
+          mkdir -p "$source"
+          gh release download "$TAG" --repo "$SOURCE_REPO" --pattern manifest.json --dir "$source"
+          python -m scripts.build_data_packages "$source" --tag "$TAG" --check-manifest
+          gh release download "$TAG" --repo "$SOURCE_REPO" --dir "$source" \
+            --pattern fingerprint-network-definition.zip \
+            --pattern header-network-definition.zip \
+            --pattern headers-order.json
+          python -m scripts.build_data_packages "$source" --tag "$TAG"
+      - name: Audit 100,000 fingerprints from the model, and 20,000 with software rendering (any contradiction stops the release)
+        if: steps.needed.outputs.run == 'true'
+        run: |
+          for run in "hardware 100000" "software 20000"; do
+            set -- $run
+            python -m browserforge audit --gpu "$1" --count "$2" --seed 0 > "audit-$1.json" || {
+              python -c "import json, sys; r = json.load(open(sys.argv[1])); print(f\"{r['gpu']}: {r['failed']} of {r['count']} failed\"); [print(f\"::error::{v['count']}x {k}: {v['examples'][0]}\") for k, v in r['problems'].items()]" "audit-$1.json"
+              exit 1
+            }
+          done
+      - name: Pick the version
+        id: version
+        if: steps.needed.outputs.run == 'true'
+        run: python -m scripts.library_release_version --stamp >> "$GITHUB_OUTPUT"
+      - name: Build both packages
+        if: steps.needed.outputs.run == 'true'
+        run: |
+          python -m build --outdir pypi-dist
           mkdir -p npm-dist
           npm pack ./typescript --pack-destination npm-dist
+      - name: Check fingerprints from each installed package
+        if: steps.needed.outputs.run == 'true'
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          check="$RUNNER_TEMP/package-check"
+          mkdir -p "$check"
+          python -m venv "$check/venv"
+          "$check/venv/bin/pip" install "$GITHUB_WORKSPACE"/pypi-dist/*.whl
+          cd "$check"
+          venv/bin/python - <<'PY'
+          import os
+
+          import browserforge
+          from browserforge import Generator
+
+          assert browserforge.__version__ == os.environ['VERSION']
+          g = Generator(seed=0)
+          assert g.dataset.tag == os.environ['TAG']
+          assert not g.dataset.has_devices
+          PY
+          venv/bin/python -m browserforge audit --count 2000 --seed 1 > /dev/null
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "$GITHUB_WORKSPACE"/npm-dist/*.tgz
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import { Generator } from 'browserforge-js';
+          const g = new Generator({ seed: 0 });
+          assert.equal(g.dataset.tag, process.env.TAG);
+          assert.equal(g.dataset.hasDevices, false);
+          const browsers = g.values('client.browser').filter(Boolean);
+          assert.ok(browsers.length, 'No recognized browsers in the model');
+          for (let index = 0; index < 100; index++) {
+            const browser = browsers[index % browsers.length];
+            const fp = g.generate({ browser });
+            assert.equal(fp.browser, browser);
+            const uaHeader = fp.httpVersion === '2' ? 'user-agent' : 'User-Agent';
+            assert.ok(fp.userAgent);
+            assert.equal(fp.headers[uaHeader], fp.userAgent);
+            const primary = fp.get('navigator.language');
+            const first = fp.get('navigator.languages.0');
+            if (first && primary !== null) assert.equal(primary, first);
+          }
+          JS
       - uses: actions/upload-artifact@v6
+        if: steps.needed.outputs.run == 'true'
         with:
-          name: library-pypi
-          path: dist/
+          name: pypi
+          path: pypi-dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@v6
+        if: steps.needed.outputs.run == 'true'
         with:
-          name: library-npm
+          name: npm
           path: npm-dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: steps.needed.outputs.run == 'true'
+        with:
+          name: model
+          path: browserforge/data/
           if-no-files-found: error
 
   pypi:
     runs-on: ubuntu-latest
     needs: build
+    if: needs.build.outputs.version != ''
     environment: pypi
     permissions:
       id-token: write
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: library-pypi
+          name: pypi
           path: dist
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
@@ -79,6 +215,7 @@ jobs:
   npm:
     runs-on: ubuntu-latest
     needs: build
+    if: needs.build.outputs.version != ''
     environment: npm
     permissions:
       contents: read
@@ -93,30 +230,39 @@ jobs:
           package-manager-cache: false
       - uses: actions/download-artifact@v7
         with:
-          name: library-npm
+          name: npm
           path: npm-dist
       - id: status
         env:
           VERSION: ${{ needs.build.outputs.version }}
-        run: python3 -m scripts.check_release_package browserforge-js "$VERSION" >> "$GITHUB_OUTPUT"
-      - name: Publish library
+        run: python3 -m scripts.check_release_package "$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Publish
         if: steps.status.outputs.published == 'false'
         run: npm publish ./npm-dist/*.tgz --access public
 
   github:
     runs-on: ubuntu-latest
-    needs: [pypi, npm]
+    needs: [build, pypi, npm]
+    if: needs.build.outputs.version != ''
     permissions:
       contents: write
     steps:
-      - name: Publish release notes
+      - uses: actions/download-artifact@v7
+        with:
+          name: model
+          path: model
+      - name: Tag and publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
-          if draft=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
-            if [[ "$draft" == true ]]; then
-              gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
-            fi
-          else
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          release="v$VERSION"
+          if gh release view "$release" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$release already exists."
+            exit 0
           fi
+          gh release create "$release" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "BrowserForge $VERSION (model $TAG)" --generate-notes \
+            --notes "Embeds the $TAG fingerprint and header model (attached): distributions trained on human browser recordings, which stay private. Published as browserforge $VERSION on PyPI and browserforge-js $VERSION on npm." \
+            model/*

@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from threading import Lock
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
 
+from . import gpu as G
 from . import headers as H
 from .dataset import Dataset, PathLike
 from .errors import InvalidConstraints, InvalidNode, RestrictiveConstraints
@@ -122,6 +123,42 @@ class Fingerprint:
         return legacy_fingerprint(self, mock_webrtc, slim)
 
 
+# The screen node's keys in the order recorded devices have them. A release stores the window as
+# offsets from the available screen (windowFrame), which devices share far more often than their
+# absolute window sizes; join_window puts the absolute sizes back.
+SCREEN_ORDER = (
+    'availHeight', 'availWidth', 'availTop', 'availLeft', 'colorDepth', 'height', 'pixelDepth', 'width',
+    'devicePixelRatio', 'pageXOffset', 'pageYOffset', 'innerHeight', 'outerHeight', 'outerWidth', 'innerWidth',
+    'screenX', 'clientWidth', 'clientHeight', 'hasHDR',
+)  # fmt: skip
+
+
+def join_window(nodes: Dict[str, Any]) -> Dict[str, Any]:
+    """Folds a windowFrame node into the screen node (in place) and returns the nodes."""
+    frame = nodes.pop('windowFrame', None)
+    screen = nodes.get('screen')
+    if not isinstance(frame, dict) or not isinstance(screen, dict):
+        return nodes
+    outer_w = screen['availWidth'] - frame['outerWidth']
+    outer_h = screen['availHeight'] - frame['outerHeight']
+    inner_w = outer_w - frame['innerWidth']
+    inner_h = outer_h - frame['innerHeight']
+    joined = {
+        **screen,
+        'outerWidth': outer_w,
+        'outerHeight': outer_h,
+        'innerWidth': inner_w,
+        'innerHeight': inner_h,
+        'clientWidth': inner_w - frame['clientWidth'],
+        'clientHeight': inner_h - frame['clientHeight'],
+        'screenX': screen['availLeft'] + frame['screenX'],
+        'pageXOffset': frame['pageXOffset'],
+        'pageYOffset': frame['pageYOffset'],
+    }
+    nodes['screen'] = {key: joined[key] for key in SCREEN_ORDER if key in joined}
+    return nodes
+
+
 Condition = Any
 Conditions = Mapping[str, Condition]
 Names = Union[str, Iterable[Any], None]
@@ -131,8 +168,8 @@ class Generator:
     """Generates fingerprints and headers from a data release.
 
     Parameters:
-        data: a data directory or a Dataset (default: BROWSERFORGE_DATA, then the browserforge-data
-            package).
+        data: a data directory or a Dataset (default: BROWSERFORGE_DATA, then the model bundled
+            with the package).
         devices: a devices.jsonl.gz of real devices, for source="devices".
         seed: an integer for reproducible draws; the TypeScript library draws the same with it.
     """
@@ -160,6 +197,7 @@ class Generator:
         http_version: Union[int, str, None] = None,
         conditions: Optional[Conditions] = None,
         source: str = 'network',
+        gpu: str = 'hardware',
     ) -> Fingerprint:
         """One fingerprint meeting every condition.
 
@@ -175,20 +213,24 @@ class Generator:
         source: "network" draws from the k-anonymous network (every value shared by at least k
             devices, combined as the data does); "devices" picks one real recorded device whole
             (needs the private devices file).
+        gpu: "hardware" (the default) draws devices with a real GPU; "software" only devices that
+            render on the CPU (Microsoft Basic Render Driver on Windows, SwiftShader or llvmpipe
+            on Linux), for a browser that has no GPU to render honestly with; "any" both, as
+            recorded. Virtual machines' GPUs are never drawn.
 
         The fingerprint is drawn from the data's distribution given the conditions: as likely as
         it is among real devices that meet them. Raises InvalidConstraints when a condition
         matches no value, RestrictiveConstraints when no device meets them together.
         """
         version = H.normalize_http_version(http_version)
-        tests = self._tests(browser, os, device, locale, screen, conditions)
+        tests = self._tests(browser, os, device, locale, screen, conditions, gpu)
         if source == 'devices':
             return self._from_devices(tests, version)
         if source != 'network':
             raise ValueError(f'source must be one of {SOURCES}, not {source!r}')
         network = self.dataset.fingerprint
         assignment = network.sample(self.rng, self._evidence(network, tests))
-        nodes = {node.name: node.decoded(assignment[node.index]) for node in network.nodes}
+        nodes = join_window({node.name: node.decoded(assignment[node.index]) for node in network.nodes})
         headers, version = H.for_fingerprint(self.dataset, self.rng, nodes, version)
         return Fingerprint(deepcopy(nodes), headers, version, 'network', self.dataset.tag, tuple(nodes))
 
@@ -247,13 +289,15 @@ class Generator:
         screen: Optional[Screen] = None,
         conditions: Optional[Conditions] = None,
         source: str = 'network',
+        gpu: str = 'hardware',
     ) -> List[Tuple[Any, float]]:
         """The distribution of a node (or a path into one) given conditions.
 
         Returns [(value, probability)], most probable first, summing to 1. The probabilities are
         exact: P(target | conditions) under the network, or the share of matching real devices.
+        gpu: as in generate, so a trace describes what generate draws.
         """
-        tests = self._tests(browser, os, device, locale, screen, conditions)
+        tests = self._tests(browser, os, device, locale, screen, conditions, gpu)
         if source == 'devices':
             return self._trace_devices(target, tests)
         if source != 'network':
@@ -296,9 +340,13 @@ class Generator:
         locale: Names = None,
         screen: Optional[Screen] = None,
         conditions: Optional[Conditions] = None,
+        gpu: str = 'hardware',
     ) -> float:
-        """The share of the network's devices that meet the conditions (0 when none do)."""
-        tests = self._tests(browser, os, device, locale, screen, conditions)
+        """The share of the network's devices that meet the conditions (0 when none do).
+
+        gpu: as in generate; "any" counts every device.
+        """
+        tests = self._tests(browser, os, device, locale, screen, conditions, gpu)
         network = self.dataset.fingerprint
         try:
             return network.probability(self._evidence(network, tests))
@@ -320,8 +368,15 @@ class Generator:
         locale: Names,
         screen: Optional[Screen],
         conditions: Optional[Conditions],
+        gpu: str = 'hardware',
     ) -> List[Tuple[str, Test]]:
         tests: List[Tuple[str, Test]] = []
+        if gpu != 'any':
+            gpu_test = G.test(gpu)
+            if 'videoCard' in _names(self.dataset.fingerprint):
+                tests.append(('videoCard', gpu_test))
+            elif gpu == 'software':
+                raise InvalidConstraints('this data has no videoCard node to find a software renderer in')
         if browser is not None:
             specs = _browsers(browser)
             tests.append(('client.browser', compile_condition(frozenset(name for name, _, _ in specs))))

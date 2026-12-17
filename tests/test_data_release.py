@@ -4,22 +4,24 @@ import shutil
 import pytest
 
 from browserforge import DataError, Dataset
-from scripts.build_data_packages import COMPACT_FILES, build_packages, release_manifest
+from scripts import build_data_packages
+from scripts.build_data_packages import COMPACT_FILES, build_data, release_manifest
+from scripts.library_release_version import next_version
 
 from .conftest import FIXTURE
 
 
-def test_public_packages_share_only_verified_compact_files(tmp_path):
-    manifest, version = release_manifest(FIXTURE, '2026.12.01')
-    assert version == '2026.12.1'
-    out = tmp_path / 'packages'
-    build_packages(FIXTURE, out, manifest, version)
+def test_embedded_model_holds_only_verified_compact_files(tmp_path, monkeypatch):
+    manifest = release_manifest(FIXTURE, '2026.12.01')
+    python, npm = tmp_path / 'browserforge' / 'data', tmp_path / 'typescript' / 'data'
+    monkeypatch.setattr(build_data_packages, 'PYTHON_DATA', python)
+    monkeypatch.setattr(build_data_packages, 'NPM_DATA', npm)
+    build_data_packages.embed(FIXTURE, manifest)
 
-    python = out / 'python' / 'browserforge_data'
-    npm = out / 'npm'
-    package_json = json.loads((npm / 'package.json').read_bytes())
-    assert set(package_json['files']) == {*COMPACT_FILES, 'manifest.json'}
-    for name in package_json['files']:
+    files = {*COMPACT_FILES, 'manifest.json'}
+    assert {p.name for p in python.iterdir()} == files
+    assert {p.name for p in npm.iterdir()} == files
+    for name in files:
         assert (python / name).read_bytes() == (npm / name).read_bytes()
     public_manifest = json.loads((npm / 'manifest.json').read_bytes())
     assert set(public_manifest['files']) == set(COMPACT_FILES)
@@ -30,6 +32,15 @@ def test_public_packages_share_only_verified_compact_files(tmp_path):
         order.write(b' ')
     with pytest.raises(DataError, match='sha256'):
         Dataset.load(npm)
+
+
+def test_release_version_takes_the_next_free_patch():
+    assert next_version('2.0.0', []) == '2.0.0'
+    assert next_version('2.0.0', ['1.2.4', '2.0.0', '2.0.1', '2.1.0']) == '2.0.2'
+    assert next_version('2.1.0', ['2.0.7']) == '2.1.0'
+    assert next_version('2.0.5', ['2.0.1']) == '2.0.5'
+    with pytest.raises(ValueError):
+        next_version('2.0', [])
 
 
 def test_data_release_rejects_private_metadata_and_changed_assets(tmp_path):
@@ -44,10 +55,10 @@ def test_data_release_rejects_private_metadata_and_changed_assets(tmp_path):
         release_manifest(source)
 
     path.write_text(original)
-    manifest, version = release_manifest(source)
+    manifest = release_manifest(source)
     with (source / 'headers-order.json').open('ab') as order:
         order.write(b' ')
-    out = tmp_path / 'packages'
+    out = tmp_path / 'data'
     with pytest.raises(ValueError, match='SHA-256 mismatch'):
-        build_packages(source, out, manifest, version)
+        build_data(source, out, manifest)
     assert not out.exists()

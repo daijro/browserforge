@@ -53,10 +53,12 @@ def _filters(parser: argparse.ArgumentParser) -> None:
         help='a node or path equal to a JSON value; PATH~=[a,b] for alternatives (repeatable)',
     )  # fmt: skip
     parser.add_argument('--source', choices=('network', 'devices'), default='network')
+    parser.add_argument('--gpu', choices=('hardware', 'software', 'any'), default='hardware',
+                        help='real GPUs (default), software renderers only, or both')
 
 
 def _common(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument('--data', help='data directory (default: BROWSERFORGE_DATA, then browserforge-data)')
+    parser.add_argument('--data', help='data directory (default: BROWSERFORGE_DATA, then the bundled model)')
     parser.add_argument('--devices', help='devices.jsonl.gz of real devices, for --source devices')
     parser.add_argument('--seed', type=int, help='seed for reproducible draws')
 
@@ -71,6 +73,7 @@ def _kwargs(args: argparse.Namespace) -> Dict[str, Any]:
         'screen': screen if screen.is_set() else None,
         'conditions': _conditions(args.condition),
         'source': args.source,
+        'gpu': args.gpu,
     }
 
 
@@ -106,16 +109,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p = sub.add_parser('info', help='what the data release holds')
     _common(p)
 
-    p = sub.add_parser('compact', help='write a release as the compact files browserforge-data ships')
+    p = sub.add_parser('audit', help='generate fingerprints and check each agrees with itself; exit 1 on any failure')
+    _common(p)
+    p.add_argument('--count', type=int, default=10000)
+    p.add_argument('--gpu', choices=('hardware', 'software', 'any'), default='hardware',
+                   help='the kind of GPU to generate and check for')
+
+    p = sub.add_parser('compact', help='write a release as the compact files the packages bundle')
     p.add_argument('release', help='a release directory, as fp-process publishes it')
     p.add_argument('out')
 
     for name in ('update', 'remove'):
-        sub.add_parser(name, help='deprecated: the data is the browserforge-data package')
+        sub.add_parser(name, help='deprecated: the data is bundled with the package')
 
     args = parser.parse_args(argv)
     if args.command in ('update', 'remove'):
-        print('DEPRECATED: BrowserForge data is the browserforge-data package; nothing to download.')
+        print('DEPRECATED: BrowserForge data is bundled with the package; nothing to download.')
         return 0
     try:
         if args.command == 'compact':
@@ -123,6 +132,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(json.dumps(manifest['files'], indent=1))
             return 0
         generator = Generator(args.data, devices=args.devices, seed=args.seed)
+        if args.command == 'audit':
+            from .core.consistency import audit
+
+            report = audit(generator, args.count, args.gpu)
+            print(json.dumps(report, indent=1, ensure_ascii=False))
+            return 1 if report['failed'] else 0
         if args.command == 'generate':
             kwargs = _kwargs(args)
             for _ in range(args.count):

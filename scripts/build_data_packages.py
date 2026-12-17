@@ -1,4 +1,8 @@
-"""Verify fp-process public assets and prepare matching PyPI and npm data packages."""
+"""Verify an fp-process release and embed its public model in both BrowserForge libraries.
+
+The compact files go to browserforge/data/ and typescript/data/ (both gitignored), so the next
+`python -m build` and `npm pack ./typescript` ship the same bytes.
+"""
 
 from __future__ import annotations
 
@@ -16,53 +20,19 @@ from browserforge.core.dataset import COMPACT_FILES, RAW_FILES
 ROOT = Path(__file__).resolve().parents[1]
 TAG_PATTERN = re.compile(r'\d{4}\.\d{2}\.\d{2}')
 SHA256_PATTERN = re.compile(r'[0-9a-f]{64}')
+PYTHON_DATA = ROOT / 'browserforge' / 'data'
+NPM_DATA = ROOT / 'typescript' / 'data'
 SOURCE_FILES = tuple(f'browserforge/{name}' for name in RAW_FILES)
 
-PYPROJECT = """[build-system]
-requires = ["hatchling>=1.25"]
-build-backend = "hatchling.build"
 
-[project]
-name = "browserforge-data"
-version = "{version}"
-description = "Public fingerprint and header distributions for BrowserForge"
-requires-python = ">=3.9"
-
-[project.urls]
-Repository = "https://github.com/daijro/browserforge"
-
-[tool.hatch.build.targets.wheel]
-packages = ["browserforge_data"]
-
-[tool.hatch.build.targets.sdist]
-include = ["/browserforge_data"]
-"""
-
-PY_INIT = """from pathlib import Path
-
-DATA_DIR = Path(__file__).resolve().parent
-TAG = {tag!r}
-"""
-
-README = """# BrowserForge data
-
-This package contains the public fingerprint and header distributions for BrowserForge,
-built from the CamouBrowser fp-process release {tag}. It contains four data files
-shared byte for byte by the Python and Node.js packages.
-
-See [BrowserForge](https://github.com/daijro/browserforge) for installation and usage.
-"""
-
-
-def release_manifest(source: Path, expected_tag: str | None = None) -> tuple[dict, str]:
+def release_manifest(source: Path, expected_tag: str | None = None) -> dict:
     manifest = json.loads((source / 'manifest.json').read_bytes())
     tag = manifest.get('tag')
     if not isinstance(tag, str) or TAG_PATTERN.fullmatch(tag) is None:
         raise ValueError('Expected an fp-process release tag in YYYY.MM.DD format')
     if expected_tag is not None and tag != expected_tag:
         raise ValueError(f'Release manifest tag {tag} differs from requested tag {expected_tag}')
-    published_date = date.fromisoformat(tag.replace('.', '-'))
-    version = f'{published_date.year}.{published_date.month}.{published_date.day}'
+    date.fromisoformat(tag.replace('.', '-'))
     public = manifest.get('public')
     if not isinstance(public, list) or any(name not in public for name in SOURCE_FILES):
         raise ValueError('Manifest must mark all required BrowserForge assets public')
@@ -87,7 +57,7 @@ def release_manifest(source: Path, expected_tag: str | None = None) -> tuple[dic
             or SHA256_PATTERN.fullmatch(info['sha256']) is None
         ):
             raise ValueError(f'Missing or invalid checksum metadata for {name}')
-    return manifest, version
+    return manifest
 
 
 def verify_source(source: Path, manifest: dict) -> None:
@@ -100,59 +70,46 @@ def verify_source(source: Path, manifest: dict) -> None:
             raise ValueError(f'Size or SHA-256 mismatch for {name}')
 
 
-def build_packages(source: Path, out: Path, manifest: dict, version: str) -> None:
+def build_data(source: Path, out: Path, manifest: dict) -> None:
+    """Writes the verified public model to `out` and checks that every browser in it generates."""
     verify_source(source, manifest)
     if any((source / name).exists() for name in COMPACT_FILES[:2]):
-        raise ValueError('Use the raw fp-process release directory to build public packages')
+        raise ValueError('Use the raw fp-process release directory to build public data')
     dataset = Dataset.load(source)
-    tag = manifest['tag']
-    python = out / 'python'
-    package = python / 'browserforge_data'
-    npm = out / 'npm'
-    package.mkdir(parents=True, exist_ok=False)
-    npm.mkdir(parents=True, exist_ok=False)
-
-    public_manifest = {'tag': tag, 'format': manifest.get('format', 1), 'k': manifest['browserforge']['k']}
-    dataset.write_compact(package, public_manifest)
-    generator = Generator(package, seed=0)
+    if out.exists():
+        shutil.rmtree(out)
+    public_manifest = {'tag': manifest['tag'], 'format': manifest.get('format', 1), 'k': manifest['browserforge']['k']}
+    dataset.write_compact(out, public_manifest)
+    generator = Generator(out, seed=0)
     for browser in generator.values('client.browser'):
         if browser:
             generator.generate(browser=browser)
 
-    files = [*COMPACT_FILES, 'manifest.json']
-    for name in files:
-        shutil.copyfile(package / name, npm / name)
-    (package / '__init__.py').write_text(PY_INIT.format(tag=tag), encoding='utf-8')
-    (python / 'pyproject.toml').write_text(PYPROJECT.format(version=version), encoding='utf-8')
-    (npm / 'README.md').write_text(README.format(tag=tag), encoding='utf-8')
-    npm_metadata = {
-        'name': 'browserforge-data',
-        'version': version,
-        'description': 'Public fingerprint and header distributions for BrowserForge',
-        'files': files,
-        'exports': {f'./{name}': f'./{name}' for name in files},
-        'repository': {'type': 'git', 'url': 'git+https://github.com/daijro/browserforge.git'},
-        'publishConfig': {'access': 'public'},
-    }
-    (npm / 'package.json').write_text(json.dumps(npm_metadata, indent=2) + '\n', encoding='utf-8')
+
+def embed(source: Path, manifest: dict) -> None:
+    """Writes the model into both libraries' bundled data directories."""
+    build_data(source, PYTHON_DATA, manifest)
+    if NPM_DATA.exists():
+        shutil.rmtree(NPM_DATA)
+    shutil.copytree(PYTHON_DATA, NPM_DATA)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
-    parser.add_argument('--out', type=Path, default=ROOT / 'build-data')
+    parser.add_argument('--out', type=Path, help='write the compact files here instead of embedding them')
     parser.add_argument('--tag', help='expected fp-process release tag')
-    parser.add_argument(
-        '--check-manifest', action='store_true', help='verify metadata before downloading assets'
-    )
+    parser.add_argument('--check-manifest', action='store_true', help='verify metadata before downloading assets')
     args = parser.parse_args()
     try:
-        manifest, version = release_manifest(args.source, args.tag)
-        if not args.check_manifest:
-            build_packages(args.source, args.out, manifest, version)
-        print(version)
+        manifest = release_manifest(args.source, args.tag)
+        if args.out and not args.check_manifest:
+            build_data(args.source, args.out, manifest)
+        elif not args.check_manifest:
+            embed(args.source, manifest)
+        print(manifest['tag'])
     except (OSError, ValueError) as error:
-        parser.exit(1, f'browserforge-data: {error}\n')
+        parser.exit(1, f'browserforge: {error}\n')
 
 
 if __name__ == '__main__':

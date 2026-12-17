@@ -26,6 +26,7 @@ def main() -> int:
         g.generate(browser='safari', device='mobile'),
         g.generate(browser='opera'),
         g.generate(browser='firefox', os='linux', source='devices', http_version=2),
+        g.generate(os='windows', gpu='software'),
     ]
     standalone = g.headers(browser='firefox', os='linux', locale=['de-DE', 'de', 'en-US'])
     result = {
@@ -35,6 +36,8 @@ def main() -> int:
         'deviceTrace': g.trace('cpu.arch', browser='firefox', source='devices'),
         'values': g.values('videoCard.renderer'),
         'probability': g.probability(browser='safari', device='mobile'),
+        'softwareTrace': g.trace('client.os', gpu='software'),
+        'softwareProbability': g.probability(gpu='software'),
     }
     contents = json.dumps(result, ensure_ascii=False, indent=2) + '\n'
     if '--check' in sys.argv:

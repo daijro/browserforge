@@ -4,9 +4,9 @@ Where the data comes from, first found wins:
 
 1. the `data` argument: a directory, or a Dataset;
 2. the BROWSERFORGE_DATA environment variable: a directory;
-3. the installed browserforge-data package.
+3. the compact files bundled with the installed BrowserForge package.
 
-A directory holds either the compact files the browserforge-data package ships (fingerprint.json.gz,
+A directory holds either the compact files the BrowserForge package ships (fingerprint.json.gz,
 headers.json.gz, headers-order.json, manifest.json) or a release as fp-process publishes it (the
 five BrowserForge files, flat or under browserforge/, beside its manifest.json).
 
@@ -160,14 +160,12 @@ def _locate(data: Optional[PathLike]) -> Path:
     elif os.environ.get('BROWSERFORGE_DATA'):
         path = Path(os.environ['BROWSERFORGE_DATA'])
     else:
-        try:
-            import browserforge_data  # type: ignore[import-not-found]
-        except ImportError:
+        path = Path(__file__).resolve().parents[1] / 'data'
+        if not path.is_dir():
             raise DataError(
-                'No BrowserForge data found. Install it (pip install browserforge-data), or point '
-                'BROWSERFORGE_DATA at a data directory.'
-            ) from None
-        path = Path(browserforge_data.DATA_DIR)
+                'This BrowserForge install has no bundled data (source checkouts have none). Install a '
+                'release from PyPI, or point BROWSERFORGE_DATA at a data directory.'
+            )
     if not path.is_dir():
         raise DataError(f'BrowserForge data directory {path} does not exist')
     return path

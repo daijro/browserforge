@@ -49,10 +49,13 @@ GPUS = {
         ('Intel', 'Intel(R) UHD Graphics 620', 'integrated-low', 4, '0x00005917'),
         ('Intel', 'Intel(R) Iris(R) Xe Graphics', 'integrated-mid', 5, '0x00009A49'),
         ('AMD', 'AMD Radeon RX 6600', 'discrete-mid', 2, '0x000073FF'),
+        # no GPU driver: Windows' software renderer (WARP)
+        ('Microsoft', 'Microsoft Basic Render Driver', 'software', 1, '0x0000008C'),
     ],
     'linux': [
         ('Intel', 'Intel(R) UHD Graphics 620', 'integrated-low', 3, None),
         ('NVIDIA', 'NVIDIA GeForce GTX 1660', 'discrete-mid', 2, None),
+        ('Mesa', 'llvmpipe (LLVM 19.1.7, 256 bits)', 'software', 1, None),  # Mesa's software renderer
     ],
     'macos': [
         ('Apple', 'Apple M1', 'integrated-mid', 4, None),
@@ -63,6 +66,7 @@ GPUS = {
     'ios': [('Apple', 'Apple GPU', 'mobile', 1, None)],
 }
 CORES = {
+    'software': [2, 4, 8],
     'discrete-high': [16, 20, 24],
     'discrete-mid': [8, 12, 16],
     'integrated-high': [12],
@@ -111,6 +115,11 @@ def pick(options):
     return rng.choices(values, weights)[0]
 
 
+def engine(browser, major):
+    """The Chromium version under a browser's own: Opera 123 runs Chromium 139."""
+    return major + 16 if browser == 'opera' else major
+
+
 def user_agent(browser, os, major):
     token = OS_TOKEN[os]
     if browser == 'firefox':
@@ -121,7 +130,8 @@ def user_agent(browser, os, major):
         mobile = ' Mobile/15E148' if os == 'ios' else ''
         return f'Mozilla/5.0 ({token}) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/{major}.0{mobile} Safari/604.1'
     mobile = ' Mobile' if os == 'android' else ''
-    base = f'Mozilla/5.0 ({token}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{major}.0.0.0{mobile} Safari/537.36'
+    chromium = engine(browser, major)
+    base = f'Mozilla/5.0 ({token}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{chromium}.0.0.0{mobile} Safari/537.36'
     if browser == 'edge':
         return f'{base} Edg/{major}.0.0.0'
     if browser == 'opera':
@@ -131,7 +141,7 @@ def user_agent(browser, os, major):
 
 def brands(browser, major):
     name = {'chrome': 'Google Chrome', 'edge': 'Microsoft Edge', 'opera': 'Opera'}[browser]
-    return [{"brand": "Chromium", "version": str(major)}, {"brand": name, "version": str(major)},
+    return [{"brand": "Chromium", "version": str(engine(browser, major))}, {"brand": name, "version": str(major)},
             {"brand": "Not.A/Brand", "version": "99"}]  # fmt: skip
 
 
@@ -257,7 +267,8 @@ def device(i):
         "fonts": fonts,
         "navigator.languages": languages,
         "navigator.language": languages[0],
-        "webgl": {"supportedExtensions": ["ANGLE_instanced_arrays", "EXT_blend_minmax", "OES_texture_float"],
+        "webgl": {"renderer": gl_renderer, "vendor": gl_vendor,
+                  "supportedExtensions": ["ANGLE_instanced_arrays", "EXT_blend_minmax", "OES_texture_float"],
                   "parameters": {"MAX_TEXTURE_SIZE": 16384 if gpu_class.startswith("discrete") else 8192}},
         "cpu.arch": arch,
         "gpu.class": gpu_class,

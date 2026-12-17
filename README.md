@@ -70,17 +70,17 @@ pip install browserforge
 Node.js 20 or newer
 
 ```bash
-npm install browserforge-js browserforge-data
+npm install browserforge-js
 ```
 
-Both libraries load the installed `browserforge-data` version. BrowserForge publishes the public model weekly on [GitHub Releases](https://github.com/daijro/browserforge/releases), PyPI, and npm. To take a new model with the same library version, update the data package and create a new generator.
+Both packages bundle the same fingerprint and header model. It is retrained every week from real, human-classified browser recordings and released as a new patch version on PyPI, npm, and [GitHub Releases](https://github.com/daijro/browserforge/releases) (each release names its model, and attaches its files). Upgrade to take the newest model, and pin an exact version for reproducible fingerprints.
 
 ```bash
-pip install --upgrade browserforge-data
-npm install browserforge-data@latest
+pip install --upgrade browserforge
+npm install browserforge-js@latest
 ```
 
-Pin the data version alongside the library for reproducible results. The npm data package is optional when you supply a local export.
+To use other data, pass a data directory to the generator or set `BROWSERFORGE_DATA`.
 
 ## Generate a fingerprint
 
@@ -123,6 +123,15 @@ console.log(fingerprint.headers);
 Browser, OS, device, and locale accept one name or several alternatives. Use `Browser("firefox", min_version=150)` from `browserforge.headers` in Python or `{ name: "firefox", minVersion: 150 }` in TypeScript for major-version bounds. A regional locale like `en-US` matches that first language and `en` matches any English first language.
 
 Conditions accept a literal JSON value, a predicate, or alternatives. Supply a tuple, set, or frozenset for alternatives in Python and a `Set` in TypeScript. Lists or arrays match whole JSON arrays. Dotted paths use the longest matching node name and then access the remaining object keys or array indices.
+
+### Software rendering
+
+Fingerprints carry a real GPU by default. A browser on a machine without a usable GPU renders WebGL on the CPU, and a GPU name in its fingerprint would not match what it draws. Ask for `gpu="software"` (`{ gpu: "software" }` in TypeScript) to get a device recorded with a software renderer: Microsoft Basic Render Driver on Windows, or SwiftShader or llvmpipe on Linux. The rest of the device, WebGL parameters included, comes from software-rendered recordings too. Apple and Android devices always have a GPU, so asking for one with software rendering raises `RestrictiveConstraints`. `gpu="any"` draws both kinds as recorded. A virtual machine's GPU (VMware, VirtualBox, Parallels) is never drawn. `trace` and `probability` take the same option, with the same default.
+
+```python
+fingerprint = generator.generate(os='linux', browser='firefox', gpu='software')
+print(fingerprint.get('videoCard.renderer'))  # llvmpipe (LLVM ...)
+```
 
 ## Inspect distributions and generate headers
 

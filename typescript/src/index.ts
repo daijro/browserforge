@@ -19,6 +19,7 @@ export type {
 	Source,
 	TraceOptions,
 } from "./generator.js";
+export { GPU_KINDS, type GpuKind, gpuKind } from "./gpu.js";
 export { acceptLanguage } from "./headers.js";
 export type { Headers, HttpVersion } from "./headers.js";
 export { Rng } from "./rng.js";
