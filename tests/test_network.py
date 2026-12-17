@@ -169,3 +169,11 @@ def test_every_combination_of_two_nodes_agrees_with_enumeration(net):
             evidence = {x.index: frozenset([vx]), y.index: frozenset([vy])}
             expected = sum(p for a, p in j.items() if a[x.index] == vx and a[y.index] == vy)
             assert math.isclose(net.probability(evidence), expected, rel_tol=1e-12, abs_tol=1e-15)
+
+
+def test_an_integer_past_2_53_decodes_as_the_double_a_browser_reads():
+    from browserforge.core.values import decode
+
+    value = decode('*STRINGIFIED*{"MAX_SERVER_WAIT_TIMEOUT":18446744073709552000,"n":30}')
+    assert value == {'MAX_SERVER_WAIT_TIMEOUT': 2.0**64, 'n': 30}
+    assert isinstance(value['MAX_SERVER_WAIT_TIMEOUT'], float) and isinstance(value['n'], int)

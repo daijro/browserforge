@@ -11,11 +11,17 @@ MISSING = '*MISSING_VALUE*'
 STRINGIFIED = '*STRINGIFIED*'
 
 
+def _as_number(text: str) -> Any:
+    # JavaScript has one number type: an integer a double cannot hold exactly is that double.
+    number = int(text)
+    return float(number) if abs(number) >= 2**53 else number
+
+
 def decode(value: str) -> Any:
     if value == MISSING:
         return None
     if value.startswith(STRINGIFIED):
-        return json.loads(value[len(STRINGIFIED) :])
+        return json.loads(value[len(STRINGIFIED) :], parse_int=_as_number)
     return value
 
 
