@@ -63,13 +63,13 @@
    "hardwareConcurrency",
    "deviceMemory",
    "screen",
+   "network.navigationHeaderOrder",
+   "windowFrame",
    "webgl",
+   "gpu.model",
    "gpu.class",
    "battery",
-   "gpu.model",
-   "display.hz",
-   "network.navigationHeaderOrder",
-   "windowFrame"
+   "display.hz"
   ],
   "left_out": {
    "fingerprint": [],
@@ -108,13 +108,13 @@
    "hardwareConcurrency": 7,
    "deviceMemory": 3,
    "screen": 16,
-   "webgl": 2,
+   "network.navigationHeaderOrder": 3,
+   "windowFrame": 7,
+   "webgl": 27,
+   "gpu.model": 14,
    "gpu.class": 7,
    "battery": 2,
-   "gpu.model": 14,
-   "display.hz": 3,
-   "network.navigationHeaderOrder": 3,
-   "windowFrame": 7
+   "display.hz": 3
   }
  },
  "browserforge_library": "2",
@@ -197,8 +197,8 @@
    "sha256": "c109717409423a7c6b382df55b0eed34cf4c5c895c775abdb01af89459e5020e"
   },
   "browserforge/fingerprint-network-definition.zip": {
-   "bytes": 21526,
-   "sha256": "a3e005aa19cea469fa1c3330294eecbd369ef9dc30485aeef1e725d94ca7be13"
+   "bytes": 21053,
+   "sha256": "26e8ceff688c86a7349b32ba66c7e4e086c71463ae526dc6a635b5a65782334d"
   },
   "browserforge/header-network-definition.zip": {
    "bytes": 12926,
@@ -213,12 +213,12 @@
    "sha256": "67c02bb534f157055e425e3d3fa932f927e7f25ffa7547992c389f2675d0c5c8"
   },
   "devices.jsonl.gz": {
-   "bytes": 137949,
-   "sha256": "5505aafab787719f9b543a14304f9152457c94f1142a181936ec89e494d7b019"
+   "bytes": 144642,
+   "sha256": "1429fe04b3e209c9bbb4d3b6f19f32bbc32a0e9480aaade6a89c310e938536da"
   },
   "devices.parquet": {
-   "bytes": 99488,
-   "sha256": "b8db11c4c1a3a8a96264e69cd300e3d5d918633811b9f0fe1c84a3defe38e5ee"
+   "bytes": 106555,
+   "sha256": "0a05443197e2153f95aa8e3a19a211e8408e0dfb92174e37f1e800f81788400c"
   }
  },
  "public": [

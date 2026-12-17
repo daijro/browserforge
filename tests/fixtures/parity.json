@@ -147,34 +147,15 @@
             "devicePixelRatio": 1,
             "pageXOffset": 0,
             "pageYOffset": 0,
-            "innerHeight": 947,
+            "innerHeight": 899,
             "outerHeight": 1032,
             "outerWidth": 1920,
             "innerWidth": 1920,
             "screenX": 0,
             "clientWidth": 1905,
-            "clientHeight": 947,
+            "clientHeight": 899,
             "hasHDR": false
           },
-          "webgl": {
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 8192
-            }
-          },
-          "gpu.class": "integrated-mid",
-          "battery": {
-            "charging": true,
-            "chargingTime": 0,
-            "dischargingTime": null,
-            "level": 1
-          },
-          "gpu.model": "Intel(R) Iris(R) Xe Graphics",
-          "display.hz": 144,
           "network.navigationHeaderOrder": [
             "sec-ch-ua",
             "sec-ch-ua-mobile",
@@ -189,7 +170,28 @@
             "accept-encoding",
             "accept-language",
             "priority"
-          ]
+          ],
+          "webgl": {
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (Intel)",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 8192
+            }
+          },
+          "gpu.model": "Intel(R) Iris(R) Xe Graphics",
+          "gpu.class": "integrated-mid",
+          "battery": {
+            "charging": true,
+            "chargingTime": 0,
+            "dischargingTime": null,
+            "level": 1
+          },
+          "display.hz": 60
         },
         "headers": {
           "sec-ch-ua": "\"Chromium\";v=\"158\", \"Google Chrome\";v=\"158\", \"Not.A/Brand\";v=\"99\"",
@@ -381,25 +383,6 @@
             "clientHeight": 899,
             "hasHDR": false
           },
-          "webgl": {
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 8192
-            }
-          },
-          "gpu.class": "integrated-low",
-          "battery": {
-            "charging": true,
-            "chargingTime": 0,
-            "dischargingTime": null,
-            "level": 1
-          },
-          "gpu.model": "Intel(R) UHD Graphics 620",
-          "display.hz": 144,
           "network.navigationHeaderOrder": [
             "sec-ch-ua",
             "sec-ch-ua-mobile",
@@ -414,7 +397,28 @@
             "accept-encoding",
             "accept-language",
             "priority"
-          ]
+          ],
+          "webgl": {
+            "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (Intel)",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 8192
+            }
+          },
+          "gpu.model": "Intel(R) UHD Graphics 620",
+          "gpu.class": "integrated-low",
+          "battery": {
+            "charging": true,
+            "chargingTime": 0,
+            "dischargingTime": null,
+            "level": 1
+          },
+          "display.hz": 60
         },
         "headers": {
           "sec-ch-ua": "\"Chromium\";v=\"158\", \"Google Chrome\";v=\"158\", \"Not.A/Brand\";v=\"99\"",
@@ -565,20 +569,6 @@
             "clientHeight": 974,
             "hasHDR": false
           },
-          "webgl": {
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 16384
-            }
-          },
-          "gpu.class": "discrete-mid",
-          "battery": null,
-          "gpu.model": "NVIDIA GeForce GTX 1660",
-          "display.hz": 60,
           "network.navigationHeaderOrder": [
             "user-agent",
             "accept",
@@ -591,7 +581,23 @@
             "sec-fetch-site",
             "priority",
             "te"
-          ]
+          ],
+          "webgl": {
+            "renderer": "NVIDIA GeForce GTX 1660",
+            "vendor": "NVIDIA",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 16384
+            }
+          },
+          "gpu.model": "NVIDIA GeForce GTX 1660",
+          "gpu.class": "discrete-mid",
+          "battery": null,
+          "display.hz": 60
         },
         "headers": {
           "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
@@ -771,34 +777,15 @@
             "devicePixelRatio": 1.25,
             "pageXOffset": 0,
             "pageYOffset": 0,
-            "innerHeight": 731,
+            "innerHeight": 683,
             "outerHeight": 816,
             "outerWidth": 1536,
             "innerWidth": 1536,
             "screenX": 0,
             "clientWidth": 1521,
-            "clientHeight": 731,
+            "clientHeight": 683,
             "hasHDR": false
           },
-          "webgl": {
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 8192
-            }
-          },
-          "gpu.class": "integrated-mid",
-          "battery": {
-            "charging": true,
-            "chargingTime": 0,
-            "dischargingTime": null,
-            "level": 1
-          },
-          "gpu.model": "Intel(R) Iris(R) Xe Graphics",
-          "display.hz": 60,
           "network.navigationHeaderOrder": [
             "sec-ch-ua",
             "sec-ch-ua-mobile",
@@ -813,7 +800,28 @@
             "accept-encoding",
             "accept-language",
             "priority"
-          ]
+          ],
+          "webgl": {
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (Intel)",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 8192
+            }
+          },
+          "gpu.model": "Intel(R) Iris(R) Xe Graphics",
+          "gpu.class": "integrated-mid",
+          "battery": {
+            "charging": true,
+            "chargingTime": 0,
+            "dischargingTime": null,
+            "level": 1
+          },
+          "display.hz": 60
         },
         "headers": {
           "sec-ch-ua": "\"Chromium\";v=\"158\", \"Microsoft Edge\";v=\"158\", \"Not.A/Brand\";v=\"99\"",
@@ -944,20 +952,6 @@
             "clientHeight": 844,
             "hasHDR": false
           },
-          "webgl": {
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 8192
-            }
-          },
-          "gpu.class": "mobile",
-          "battery": null,
-          "gpu.model": "Apple GPU",
-          "display.hz": 60,
           "network.navigationHeaderOrder": [
             "sec-fetch-dest",
             "user-agent",
@@ -968,7 +962,23 @@
             "accept-language",
             "priority",
             "accept-encoding"
-          ]
+          ],
+          "webgl": {
+            "renderer": "Apple GPU",
+            "vendor": "Apple Inc.",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 8192
+            }
+          },
+          "gpu.model": "Apple GPU",
+          "gpu.class": "mobile",
+          "battery": null,
+          "display.hz": 120
         },
         "headers": {
           "sec-fetch-dest": "document",
@@ -1139,34 +1149,15 @@
             "devicePixelRatio": 1,
             "pageXOffset": 0,
             "pageYOffset": 0,
-            "innerHeight": 947,
+            "innerHeight": 899,
             "outerHeight": 1032,
             "outerWidth": 1920,
             "innerWidth": 1920,
             "screenX": 0,
             "clientWidth": 1905,
-            "clientHeight": 947,
+            "clientHeight": 899,
             "hasHDR": false
           },
-          "webgl": {
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 8192
-            }
-          },
-          "gpu.class": "integrated-low",
-          "battery": {
-            "charging": true,
-            "chargingTime": 0,
-            "dischargingTime": null,
-            "level": 1
-          },
-          "gpu.model": "Intel(R) UHD Graphics 620",
-          "display.hz": 144,
           "network.navigationHeaderOrder": [
             "sec-ch-ua",
             "sec-ch-ua-mobile",
@@ -1181,7 +1172,28 @@
             "accept-encoding",
             "accept-language",
             "priority"
-          ]
+          ],
+          "webgl": {
+            "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (Intel)",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 8192
+            }
+          },
+          "gpu.model": "Intel(R) UHD Graphics 620",
+          "gpu.class": "integrated-low",
+          "battery": {
+            "charging": true,
+            "chargingTime": 0,
+            "dischargingTime": null,
+            "level": 1
+          },
+          "display.hz": 144
         },
         "headers": {
           "sec-ch-ua": "\"Chromium\";v=\"139\", \"Opera\";v=\"123\", \"Not.A/Brand\";v=\"99\"",
@@ -1329,6 +1341,8 @@
           ],
           "navigator.language": "en-US",
           "webgl": {
+            "renderer": "NVIDIA GeForce GTX 1660",
+            "vendor": "NVIDIA",
             "supportedExtensions": [
               "ANGLE_instanced_arrays",
               "EXT_blend_minmax",
@@ -1548,34 +1562,15 @@
             "devicePixelRatio": 1.25,
             "pageXOffset": 0,
             "pageYOffset": 0,
-            "innerHeight": 683,
+            "innerHeight": 731,
             "outerHeight": 816,
             "outerWidth": 1536,
             "innerWidth": 1536,
             "screenX": 0,
             "clientWidth": 1521,
-            "clientHeight": 683,
+            "clientHeight": 731,
             "hasHDR": false
           },
-          "webgl": {
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 8192
-            }
-          },
-          "gpu.class": "software",
-          "battery": {
-            "charging": true,
-            "chargingTime": 0,
-            "dischargingTime": null,
-            "level": 1
-          },
-          "gpu.model": "Microsoft Basic Render Driver",
-          "display.hz": 60,
           "network.navigationHeaderOrder": [
             "sec-ch-ua",
             "sec-ch-ua-mobile",
@@ -1590,7 +1585,28 @@
             "accept-encoding",
             "accept-language",
             "priority"
-          ]
+          ],
+          "webgl": {
+            "renderer": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (Microsoft)",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 8192
+            }
+          },
+          "gpu.model": "Microsoft Basic Render Driver",
+          "gpu.class": "software",
+          "battery": {
+            "charging": true,
+            "chargingTime": 0,
+            "dischargingTime": null,
+            "level": 1
+          },
+          "display.hz": 60
         },
         "headers": {
           "sec-ch-ua": "\"Chromium\";v=\"157\", \"Google Chrome\";v=\"157\", \"Not.A/Brand\";v=\"99\"",

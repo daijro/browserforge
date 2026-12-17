@@ -171,6 +171,14 @@ def problems(fp: Any, gpu: str = 'hardware') -> List[str]:
         out.append('Apple GPU outside Apple systems')
     if 'Mesa' in renderer and os in ('windows', 'macos', 'ios'):
         out.append(f'Mesa renderer on {os}')
+    # WebGL reads out the GPU the fingerprint names: limits, extensions and precision are its own.
+    if card.get('renderer'):
+        for name in ('webgl', 'webgl2'):
+            readout = nodes.get(name)
+            if isinstance(readout, dict) and readout.get('renderer') not in (None, card['renderer']):
+                out.append(f'{name} readout of another GPU')
+        if 'webgl' in nodes and not isinstance(nodes.get('webgl'), dict):
+            out.append('GPU without its WebGL readout')
     gpu_kind = G.kind(card or None)
     if gpu_kind == 'virtual':
         out.append('virtual machine GPU')
