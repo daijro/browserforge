@@ -91,3 +91,35 @@ def test_software_renderers_pass_only_when_asked_for(generator):
     mac = generator.generate(os='macos')
     llvmpipe = {'vendor': 'Mesa', 'renderer': 'llvmpipe (LLVM 19.1.7, 256 bits)'}
     assert 'software renderer on macos' in _broken(mac, lambda fp: fp.nodes.__setitem__('videoCard', llvmpipe))
+
+
+def test_a_mac_has_the_cores_and_screen_its_gpu_comes_with(generator):
+    mac = generator.generate(browser='chrome', os='macos')
+    apple = {'vendor': 'Google Inc. (Apple)', 'renderer': 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)'}
+    intel = {'vendor': 'Google Inc. (Intel)',
+             'renderer': 'ANGLE (Intel, ANGLE Metal Renderer: Intel(R) UHD Graphics 630, Unspecified Version)'}
+
+    def mac_with(card, cores, width, height):
+        def edit(fp):
+            fp.nodes['videoCard'] = card
+            for name in ('webgl', 'webgl2'):
+                if isinstance(fp.nodes.get(name), dict):
+                    fp.nodes[name] = {**fp.nodes[name], 'renderer': card['renderer']}
+            fp.nodes['hardwareConcurrency'] = cores
+            fp.nodes['screen'].update(width=width, height=height, availWidth=width, availHeight=height,
+                                      outerWidth=min(width, fp.nodes['screen']['outerWidth']),
+                                      outerHeight=min(height, fp.nodes['screen']['outerHeight']))
+        return _broken(mac, edit)
+
+    def mac_rules(found):
+        return [p for p in found if 'Mac' in p]
+
+    assert mac_rules(mac_with(apple, 10, 1512, 982)) == []
+    assert mac_rules(mac_with(apple, 18, 1920, 1080)) == []  # newer chips add counts
+    assert mac_rules(mac_with(apple, 6, 1512, 982)) == ['Apple M-series Mac with fewer than 8 cores']
+    a18 = {'vendor': 'Google Inc. (Apple)', 'renderer': 'ANGLE (Apple, ANGLE Metal Renderer: Apple A18 Pro, Unspecified Version)'}
+    assert mac_rules(mac_with(a18, 6, 1920, 1080)) == []  # the A-series MacBook
+    assert mac_rules(mac_with({'vendor': 'Apple Inc.', 'renderer': 'Apple GPU'}, 4, 1512, 982)) == []  # Safari hiding it
+    assert mac_rules(mac_with(intel, 6, 1920, 1080)) == []
+    assert mac_rules(mac_with(intel, 8, 1800, 1169)) == ['Intel Mac with an Apple Silicon panel']
+    assert mac_rules(mac_with(intel, 10, 1920, 1080)) == ['Intel Mac with a core count no Intel Mac reports']
