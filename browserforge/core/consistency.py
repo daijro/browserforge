@@ -22,10 +22,12 @@ MOBILE_GPU = re.compile(r'Adreno|Mali-|PowerVR|Immortalis')
 # Chromium rebuilds that name themselves in the user agent or the brands: real browsers, but not the
 # Chrome, Edge or Opera the fingerprint says it is.
 REBRANDED = re.compile(r'YaBrowser|Yandex|SamsungBrowser|Samsung Internet|UCBrowser|Vivaldi|Brave|Whale|Yowser|Arc/|DuckDuckGo|MiuiBrowser|HuaweiBrowser|QQBrowser|Silk/')
-# Macs: every Apple Silicon chip has at least 8 cores, and its notched MacBook panels (scaled modes)
+# Macs: every M-series chip has at least 8 cores (the A18 Pro MacBook has 6, and Safari reports 8
+# or, hiding it, 4, as "Apple GPU": neither is held to it), and its notched MacBook panels (scaled modes)
 # and the 24" iMac's are on no Intel Mac. An Intel Mac whose WebGL runs on the integrated GPU has
 # 2 to 16 logical cores. fp-process's export holds the same rules.
 APPLE_SILICON_MIN_CORES = 8
+M_SERIES = re.compile(r'\bApple M\d')
 APPLE_SILICON_PANELS = frozenset({
     (1024, 665), (1280, 832), (1470, 956), (1710, 1112),  # MacBook Air 13.6"
     (1280, 828), (1440, 932), (1710, 1107),  # MacBook Air 15.3"
@@ -208,8 +210,8 @@ def problems(fp: Any, gpu: str = 'hardware') -> List[str]:
         cores = nodes.get('hardwareConcurrency')
         size = (screen.get('width'), screen.get('height')) if isinstance(screen, dict) else None
         if APPLE_GPU.search(renderer):
-            if isinstance(cores, int) and cores < APPLE_SILICON_MIN_CORES:
-                out.append('Apple Silicon Mac with fewer than 8 cores')
+            if M_SERIES.search(renderer) and isinstance(cores, int) and cores < APPLE_SILICON_MIN_CORES:
+                out.append('Apple M-series Mac with fewer than 8 cores')
         elif INTEL_GPU.search(renderer) or AMD_GPU.search(renderer):
             if size in APPLE_SILICON_PANELS:
                 out.append('Intel Mac with an Apple Silicon panel')

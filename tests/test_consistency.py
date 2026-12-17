@@ -116,7 +116,10 @@ def test_a_mac_has_the_cores_and_screen_its_gpu_comes_with(generator):
 
     assert mac_rules(mac_with(apple, 10, 1512, 982)) == []
     assert mac_rules(mac_with(apple, 18, 1920, 1080)) == []  # newer chips add counts
-    assert mac_rules(mac_with(apple, 6, 1512, 982)) == ['Apple Silicon Mac with fewer than 8 cores']
+    assert mac_rules(mac_with(apple, 6, 1512, 982)) == ['Apple M-series Mac with fewer than 8 cores']
+    a18 = {'vendor': 'Google Inc. (Apple)', 'renderer': 'ANGLE (Apple, ANGLE Metal Renderer: Apple A18 Pro, Unspecified Version)'}
+    assert mac_rules(mac_with(a18, 6, 1920, 1080)) == []  # the A-series MacBook
+    assert mac_rules(mac_with({'vendor': 'Apple Inc.', 'renderer': 'Apple GPU'}, 4, 1512, 982)) == []  # Safari hiding it
     assert mac_rules(mac_with(intel, 6, 1920, 1080)) == []
     assert mac_rules(mac_with(intel, 8, 1800, 1169)) == ['Intel Mac with an Apple Silicon panel']
     assert mac_rules(mac_with(intel, 10, 1920, 1080)) == ['Intel Mac with a core count no Intel Mac reports']
