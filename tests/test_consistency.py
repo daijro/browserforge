@@ -42,6 +42,9 @@ def test_contradictions_are_caught(generator):
     )
     assert 'desktop with a phone-sized screen' in _broken(chrome, set_screen(width=384, availWidth=384))
     assert 'desktop window with no outer size' in _broken(chrome, set_screen(outerWidth=0))
+    basic = {'vendor': 'Google Inc. (Microsoft)',
+             'renderer': 'ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)'}
+    assert 'software or virtual GPU' in _broken(chrome, set_node('videoCard', basic))
     assert 'desktop window larger than its screen' in _broken(chrome, set_screen(outerWidth=99999))
     assert 'desktop window too small to browse in' in _broken(chrome, set_screen(outerWidth=159, outerHeight=27))
     assert 'window with no page area' in _broken(chrome, set_screen(innerHeight=0))

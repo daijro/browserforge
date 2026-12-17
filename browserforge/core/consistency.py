@@ -18,6 +18,11 @@ DEVICE_MEMORY = (0.25, 0.5, 1, 2, 4, 8, 16, 32)
 D3D = re.compile(r'Direct3D|D3D1[01]|D3D9')
 APPLE_GPU = re.compile(r'\bApple (M\d|GPU)')
 MOBILE_GPU = re.compile(r'Adreno|Mali-|PowerVR|Immortalis')
+# Software renderers and virtual GPUs: a VM, remote session, cloud server or headless browser.
+VIRTUAL_GPU = re.compile(
+    r'Basic Render Driver|SwiftShader|llvmpipe|softpipe|VMware|VirtualBox|Parallels|Hyper-V|QEMU|virgl|Virtio|Citrix',
+    re.I,
+)
 # Chromium rebuilds that name themselves in the user agent or the brands: real browsers, but not the
 # Chrome, Edge or Opera the fingerprint says it is.
 REBRANDED = re.compile(r'YaBrowser|Yandex|SamsungBrowser|Samsung Internet|UCBrowser|Vivaldi|Brave|Whale|Yowser|Arc/|DuckDuckGo|MiuiBrowser|HuaweiBrowser|QQBrowser|Silk/')
@@ -167,6 +172,8 @@ def problems(fp: Any) -> List[str]:
         out.append('Apple GPU outside Apple systems')
     if 'Mesa' in renderer and os in ('windows', 'macos', 'ios'):
         out.append(f'Mesa renderer on {os}')
+    if VIRTUAL_GPU.search(renderer):
+        out.append('software or virtual GPU')
     if MOBILE_GPU.search(renderer) and device == 'desktop' and os in ('windows', 'macos'):
         out.append('phone GPU on a desktop')
     if browser == 'safari' and card.get('renderer') and 'Apple' not in renderer:
