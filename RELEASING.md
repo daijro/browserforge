@@ -23,8 +23,13 @@ yet, it:
    every browser, OS and device class it has, and checks each one agrees with
    itself (`browserforge/core/consistency.py`: user agent vs client hints vs
    platform, GPU vs OS, screen vs device, and so on). One contradiction stops
-   the release. Run the same audit on any model with
-   `python -m browserforge audit --data <dir> --count 100000`;
+   the release. A second audit of 20,000 fingerprints drawn with
+   `gpu="software"` holds software-rendered devices (Microsoft Basic Render
+   Driver, SwiftShader, llvmpipe) to the same checks, and the first one also
+   requires that no default fingerprint carries a software or virtual GPU. Run
+   the same audits on any model with
+   `python -m browserforge audit --data <dir> --count 100000` (add
+   `--gpu software`);
 4. picks the version (see below) and writes it into `pyproject.toml`,
    `browserforge.__version__`, and the npm package and lockfile;
 5. builds the wheel, sdist, and npm tarball, installs each in a clean

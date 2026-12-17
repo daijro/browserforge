@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from threading import Lock
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
 
+from . import gpu as G
 from . import headers as H
 from .dataset import Dataset, PathLike
 from .errors import InvalidConstraints, InvalidNode, RestrictiveConstraints
@@ -196,6 +197,7 @@ class Generator:
         http_version: Union[int, str, None] = None,
         conditions: Optional[Conditions] = None,
         source: str = 'network',
+        gpu: str = 'hardware',
     ) -> Fingerprint:
         """One fingerprint meeting every condition.
 
@@ -211,13 +213,17 @@ class Generator:
         source: "network" draws from the k-anonymous network (every value shared by at least k
             devices, combined as the data does); "devices" picks one real recorded device whole
             (needs the private devices file).
+        gpu: "hardware" (the default) draws devices with a real GPU; "software" only devices that
+            render on the CPU (Microsoft Basic Render Driver on Windows, SwiftShader or llvmpipe
+            on Linux), for a browser that has no GPU to render honestly with; "any" both, as
+            recorded. Virtual machines' GPUs are never drawn.
 
         The fingerprint is drawn from the data's distribution given the conditions: as likely as
         it is among real devices that meet them. Raises InvalidConstraints when a condition
         matches no value, RestrictiveConstraints when no device meets them together.
         """
         version = H.normalize_http_version(http_version)
-        tests = self._tests(browser, os, device, locale, screen, conditions)
+        tests = self._tests(browser, os, device, locale, screen, conditions, gpu)
         if source == 'devices':
             return self._from_devices(tests, version)
         if source != 'network':
@@ -283,13 +289,15 @@ class Generator:
         screen: Optional[Screen] = None,
         conditions: Optional[Conditions] = None,
         source: str = 'network',
+        gpu: str = 'hardware',
     ) -> List[Tuple[Any, float]]:
         """The distribution of a node (or a path into one) given conditions.
 
         Returns [(value, probability)], most probable first, summing to 1. The probabilities are
         exact: P(target | conditions) under the network, or the share of matching real devices.
+        gpu: as in generate, so a trace describes what generate draws.
         """
-        tests = self._tests(browser, os, device, locale, screen, conditions)
+        tests = self._tests(browser, os, device, locale, screen, conditions, gpu)
         if source == 'devices':
             return self._trace_devices(target, tests)
         if source != 'network':
@@ -332,9 +340,13 @@ class Generator:
         locale: Names = None,
         screen: Optional[Screen] = None,
         conditions: Optional[Conditions] = None,
+        gpu: str = 'hardware',
     ) -> float:
-        """The share of the network's devices that meet the conditions (0 when none do)."""
-        tests = self._tests(browser, os, device, locale, screen, conditions)
+        """The share of the network's devices that meet the conditions (0 when none do).
+
+        gpu: as in generate; "any" counts every device.
+        """
+        tests = self._tests(browser, os, device, locale, screen, conditions, gpu)
         network = self.dataset.fingerprint
         try:
             return network.probability(self._evidence(network, tests))
@@ -356,8 +368,15 @@ class Generator:
         locale: Names,
         screen: Optional[Screen],
         conditions: Optional[Conditions],
+        gpu: str = 'hardware',
     ) -> List[Tuple[str, Test]]:
         tests: List[Tuple[str, Test]] = []
+        if gpu != 'any':
+            gpu_test = G.test(gpu)
+            if 'videoCard' in _names(self.dataset.fingerprint):
+                tests.append(('videoCard', gpu_test))
+            elif gpu == 'software':
+                raise InvalidConstraints('this data has no videoCard node to find a software renderer in')
         if browser is not None:
             specs = _browsers(browser)
             tests.append(('client.browser', compile_condition(frozenset(name for name, _, _ in specs))))

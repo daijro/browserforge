@@ -112,13 +112,16 @@ jobs:
             --pattern header-network-definition.zip \
             --pattern headers-order.json
           python -m scripts.build_data_packages "$source" --tag "$TAG"
-      - name: Audit 100,000 fingerprints from the model (any contradiction stops the release)
+      - name: Audit 100,000 fingerprints from the model, and 20,000 with software rendering (any contradiction stops the release)
         if: steps.needed.outputs.run == 'true'
         run: |
-          python -m browserforge audit --count 100000 --seed 0 > audit.json || {
-            python -c "import json; r = json.load(open('audit.json')); print(f\"{r['failed']} of {r['count']} failed\"); [print(f\"::error::{v['count']}x {k}: {v['examples'][0]}\") for k, v in r['problems'].items()]"
-            exit 1
-          }
+          for run in "hardware 100000" "software 20000"; do
+            set -- $run
+            python -m browserforge audit --gpu "$1" --count "$2" --seed 0 > "audit-$1.json" || {
+              python -c "import json, sys; r = json.load(open(sys.argv[1])); print(f\"{r['gpu']}: {r['failed']} of {r['count']} failed\"); [print(f\"::error::{v['count']}x {k}: {v['examples'][0]}\") for k, v in r['problems'].items()]" "audit-$1.json"
+              exit 1
+            }
+          done
       - name: Pick the version
         id: version
         if: steps.needed.outputs.run == 'true'

@@ -13,6 +13,9 @@ const generator = new Generator({ seed: 42 });
 const fingerprint = generator.generate({ browser: "firefox", os: "windows" });
 console.log(fingerprint.userAgent, fingerprint.headers);
 console.log(generator.trace("screen.width", { browser: "firefox" }));
+
+// A machine with no GPU renders WebGL in software: match it.
+const honest = generator.generate({ os: "linux", gpu: "software" });
 ```
 
 Requires Node.js 20 or newer. The package bundles the weekly model, the same

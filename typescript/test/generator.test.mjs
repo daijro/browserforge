@@ -11,6 +11,7 @@ import {
 	Generator,
 	InvalidConstraints,
 	InvalidNode,
+	gpuKind,
 	RestrictiveConstraints,
 	Rng,
 	Screen,
@@ -50,6 +51,7 @@ function checkParity(data, devices) {
 			source: "devices",
 			httpVersion: 2,
 		}),
+		generator.generate({ os: "windows", gpu: "software" }),
 	];
 	assert.deepEqual(
 		actual.map((fp) => ({
@@ -80,6 +82,14 @@ function checkParity(data, devices) {
 	assert.equal(
 		generator.probability({ browser: "safari", device: "mobile" }),
 		golden.probability,
+	);
+	assert.deepEqual(
+		generator.trace("client.os", { gpu: "software" }),
+		golden.softwareTrace,
+	);
+	assert.equal(
+		generator.probability({ gpu: "software" }),
+		golden.softwareProbability,
 	);
 }
 
@@ -196,4 +206,16 @@ test("the dataset rejects unsupported manifests and the RNG rejects invalid seed
 	}
 	assert.throws(() => new Rng(-1), RangeError);
 	assert.throws(() => new Rng(2 ** 53), RangeError);
+});
+
+test("gpu draws real GPUs by default and software renderers on request", () => {
+	const generator = new Generator({ data: raw, seed: 8 });
+	for (let i = 0; i < 100; i++) {
+		const kind = gpuKind(generator.generate().get("videoCard"));
+		assert.ok(kind === "hardware" || kind === undefined);
+	}
+	const software = generator.generate({ os: "linux", browser: "firefox", gpu: "software" });
+	assert.match(software.get("videoCard.renderer"), /llvmpipe/);
+	assert.throws(() => generator.generate({ os: "macos", gpu: "software" }));
+	assert.throws(() => generator.generate({ gpu: "quantum" }), TypeError);
 });

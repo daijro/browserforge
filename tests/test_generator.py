@@ -123,9 +123,12 @@ def test_trace_of_a_path_and_probability(gen):
     assert all(isinstance(w, int) and w < 1000 for w, _ in widths)
     assert abs(sum(p for _, p in widths) - 1) < 1e-9
     assert gen.trace('cpu.arch', os='macos') == [('arm', 1.0)]
-    share = gen.probability(browser='firefox')
+    share = gen.probability(browser='firefox', gpu='any')
     assert 0 < share < 1
-    assert abs(share - dict(gen.trace('client.browser'))['firefox']) < 1e-12
+    assert abs(share - dict(gen.trace('client.browser', gpu='any'))['firefox']) < 1e-12
+    # with the default gpu='hardware', probability is the joint share and trace the conditional one
+    hardware = gen.probability(gpu='hardware')
+    assert abs(gen.probability(browser='firefox') / hardware - dict(gen.trace('client.browser'))['firefox']) < 1e-12
 
 
 def test_seeds_reproduce(dataset):
@@ -320,3 +323,25 @@ def test_cli(capsys):
     assert 'browserforge:' in capsys.readouterr().err
     assert main(['info', '--data', str(FIXTURE)]) == 0
     assert json.loads(capsys.readouterr().out)['tag'] == '2026.12.01'
+
+
+def test_gpu_hardware_by_default_software_on_request(gen):
+    from browserforge.core import gpu as G
+
+    assert {G.kind(c) for c in gen.values('videoCard')} >= {'hardware', 'software'}
+    for _ in range(200):
+        assert G.kind(gen.generate().nodes.get('videoCard')) in ('hardware', None)
+    for os in ('windows', 'linux'):
+        for _ in range(20):
+            fp = gen.generate(os=os, gpu='software')
+            assert G.kind(fp.nodes['videoCard']) == 'software' and fp.os == os
+    renderer = gen.generate(os='windows', browser='chrome', gpu='software').get('videoCard.renderer')
+    assert 'Basic Render Driver' in renderer
+    assert 'llvmpipe' in gen.generate(os='linux', browser='firefox', gpu='software').get('videoCard.renderer')
+    with pytest.raises(RestrictiveConstraints):  # Apple devices always have a GPU
+        gen.generate(os='macos', gpu='software')
+    with pytest.raises(ValueError):
+        gen.generate(gpu='quantum')
+    assert gen.probability(gpu='software') < gen.probability(gpu='any') == pytest.approx(1)
+    assert gen.probability(gpu='hardware') + gen.probability(gpu='software') == pytest.approx(1)
+    assert dict(gen.trace('client.os', gpu='software')).keys() <= {'windows', 'linux'}

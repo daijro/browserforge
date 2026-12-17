@@ -49,10 +49,13 @@ GPUS = {
         ('Intel', 'Intel(R) UHD Graphics 620', 'integrated-low', 4, '0x00005917'),
         ('Intel', 'Intel(R) Iris(R) Xe Graphics', 'integrated-mid', 5, '0x00009A49'),
         ('AMD', 'AMD Radeon RX 6600', 'discrete-mid', 2, '0x000073FF'),
+        # no GPU driver: Windows' software renderer (WARP)
+        ('Microsoft', 'Microsoft Basic Render Driver', 'software', 1, '0x0000008C'),
     ],
     'linux': [
         ('Intel', 'Intel(R) UHD Graphics 620', 'integrated-low', 3, None),
         ('NVIDIA', 'NVIDIA GeForce GTX 1660', 'discrete-mid', 2, None),
+        ('Mesa', 'llvmpipe (LLVM 19.1.7, 256 bits)', 'software', 1, None),  # Mesa's software renderer
     ],
     'macos': [
         ('Apple', 'Apple M1', 'integrated-mid', 4, None),
@@ -63,6 +66,7 @@ GPUS = {
     'ios': [('Apple', 'Apple GPU', 'mobile', 1, None)],
 }
 CORES = {
+    'software': [2, 4, 8],
     'discrete-high': [16, 20, 24],
     'discrete-mid': [8, 12, 16],
     'integrated-high': [12],

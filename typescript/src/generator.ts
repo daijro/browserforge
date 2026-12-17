@@ -4,6 +4,7 @@ import {
 	InvalidNode,
 	RestrictiveConstraints,
 } from "./errors.js";
+import { type GpuKind, gpuTest } from "./gpu.js";
 import * as H from "./headers.js";
 import { type Evidence, Network, type Node } from "./network.js";
 import { Rng } from "./rng.js";
@@ -86,6 +87,13 @@ export interface ProbabilityOptions extends ClientFilters {
 	locale?: OneOrMany<string>;
 	screen?: Screen | ScreenOptions;
 	conditions?: Conditions;
+	/**
+	 * "hardware" (the default) draws devices with a real GPU; "software" only devices that render
+	 * on the CPU (Microsoft Basic Render Driver on Windows, SwiftShader or llvmpipe on Linux), for
+	 * a browser with no GPU to render honestly with; "any" both, as recorded. Virtual machines'
+	 * GPUs are never drawn.
+	 */
+	gpu?: GpuKind;
 }
 
 export interface TraceOptions extends ProbabilityOptions {
@@ -232,9 +240,19 @@ function member(values: string[]): Test {
 	return (value) => set.has(value);
 }
 
-function makeTests(options: ProbabilityOptions): Tests {
+function makeTests(options: ProbabilityOptions, network: Network): Tests {
 	const named: NamedTest[] = [];
 	let browserVersion: Test | undefined;
+	const gpu = options.gpu ?? "hardware";
+	if (gpu !== "any") {
+		const test = gpuTest(gpu);
+		if (network.nodes.some((node) => node.name === "videoCard"))
+			named.push({ path: "videoCard", test });
+		else if (gpu === "software")
+			throw new InvalidConstraints(
+				"this data has no videoCard node to find a software renderer in",
+			);
+	}
 	if (options.browser !== undefined) {
 		const specs = browserSpecs(options.browser);
 		named.push({
@@ -375,7 +393,7 @@ export class Generator {
 		const source = options.source ?? "network";
 		onlySource(source);
 		const version = H.normalizeHttpVersion(options.httpVersion);
-		const tests = makeTests(options);
+		const tests = makeTests(options, this.dataset.fingerprint);
 		if (source === "devices") {
 			if (version) {
 				tests.named.push({
@@ -473,7 +491,7 @@ export class Generator {
 	trace(target: string, options: TraceOptions = {}): Distribution {
 		const source = options.source ?? "network";
 		onlySource(source);
-		const tests = makeTests(options);
+		const tests = makeTests(options, this.dataset.fingerprint);
 		if (source === "devices") {
 			const matches = this.matchingDevices(tests);
 			const counts = mergeDistribution(
@@ -508,7 +526,7 @@ export class Generator {
 	}
 
 	probability(options: ProbabilityOptions = {}): number {
-		const tests = makeTests(options);
+		const tests = makeTests(options, this.dataset.fingerprint);
 		const network = this.dataset.fingerprint;
 		try {
 			return network.probability(buildEvidence(network, tests));

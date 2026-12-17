@@ -44,7 +44,7 @@ def test_contradictions_are_caught(generator):
     assert 'desktop window with no outer size' in _broken(chrome, set_screen(outerWidth=0))
     basic = {'vendor': 'Google Inc. (Microsoft)',
              'renderer': 'ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)'}
-    assert 'software or virtual GPU' in _broken(chrome, set_node('videoCard', basic))
+    assert 'software renderer where a GPU was asked for' in _broken(chrome, set_node('videoCard', basic))
     assert 'desktop window larger than its screen' in _broken(chrome, set_screen(outerWidth=99999))
     assert 'desktop window too small to browse in' in _broken(chrome, set_screen(outerWidth=159, outerHeight=27))
     assert 'window with no page area' in _broken(chrome, set_screen(innerHeight=0))
@@ -76,3 +76,15 @@ def test_opera_reports_its_own_version_and_chromiums(generator):
     assert 'userAgentData brand version differs from the user agent' in _broken(
         opera, lambda fp: fp.nodes['userAgentData'].__setitem__('brands', wrong)
     )
+
+
+def test_software_renderers_pass_only_when_asked_for(generator):
+    report = audit(generator, 2000, gpu='software')
+    assert report['classes'] > 0 and report['failed'] == 0, report['problems']
+    software = generator.generate(os='windows', gpu='software')
+    assert problems(software, 'software') == []
+    assert problems(software) == ['software renderer where a GPU was asked for']
+    assert problems(generator.generate(), 'software') == ['GPU where a software renderer was asked for']
+    mac = generator.generate(os='macos')
+    llvmpipe = {'vendor': 'Mesa', 'renderer': 'llvmpipe (LLVM 19.1.7, 256 bits)'}
+    assert 'software renderer on macos' in _broken(mac, lambda fp: fp.nodes.__setitem__('videoCard', llvmpipe))

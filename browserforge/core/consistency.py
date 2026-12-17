@@ -9,6 +9,7 @@ browserforge audit`), and a release with any failure does not ship.
 import re
 from typing import Any, Dict, List, Optional
 
+from . import gpu as G
 from .useragent import parse as parse_ua
 
 CHROMIUM = ('chrome', 'edge', 'opera')
@@ -18,11 +19,6 @@ DEVICE_MEMORY = (0.25, 0.5, 1, 2, 4, 8, 16, 32)
 D3D = re.compile(r'Direct3D|D3D1[01]|D3D9')
 APPLE_GPU = re.compile(r'\bApple (M\d|GPU)')
 MOBILE_GPU = re.compile(r'Adreno|Mali-|PowerVR|Immortalis')
-# Software renderers and virtual GPUs: a VM, remote session, cloud server or headless browser.
-VIRTUAL_GPU = re.compile(
-    r'Basic Render Driver|SwiftShader|llvmpipe|softpipe|VMware|VirtualBox|Parallels|Hyper-V|QEMU|virgl|Virtio|Citrix',
-    re.I,
-)
 # Chromium rebuilds that name themselves in the user agent or the brands: real browsers, but not the
 # Chrome, Edge or Opera the fingerprint says it is.
 REBRANDED = re.compile(r'YaBrowser|Yandex|SamsungBrowser|Samsung Internet|UCBrowser|Vivaldi|Brave|Whale|Yowser|Arc/|DuckDuckGo|MiuiBrowser|HuaweiBrowser|QQBrowser|Silk/')
@@ -43,8 +39,11 @@ def _platform_ok(os: Optional[str], platform: Any) -> bool:
     return True
 
 
-def problems(fp: Any) -> List[str]:
-    """Every contradiction in one fingerprint (a browserforge Fingerprint); [] when it is consistent."""
+def problems(fp: Any, gpu: str = 'hardware') -> List[str]:
+    """Every contradiction in one fingerprint (a browserforge Fingerprint); [] when it is consistent.
+
+    gpu: the kind of GPU asked for, as in Generator.generate: "hardware", "software" or "any".
+    """
     nodes: Dict[str, Any] = fp.nodes
     out: List[str] = []
     ua, browser, os, device = fp.user_agent, fp.browser, fp.os, fp.device
@@ -172,8 +171,15 @@ def problems(fp: Any) -> List[str]:
         out.append('Apple GPU outside Apple systems')
     if 'Mesa' in renderer and os in ('windows', 'macos', 'ios'):
         out.append(f'Mesa renderer on {os}')
-    if VIRTUAL_GPU.search(renderer):
-        out.append('software or virtual GPU')
+    gpu_kind = G.kind(card or None)
+    if gpu_kind == 'virtual':
+        out.append('virtual machine GPU')
+    elif gpu == 'hardware' and gpu_kind == 'software':
+        out.append('software renderer where a GPU was asked for')
+    elif gpu == 'software' and gpu_kind != 'software':
+        out.append('GPU where a software renderer was asked for')
+    if gpu_kind == 'software' and os not in G.SOFTWARE_OSES:
+        out.append(f'software renderer on {os}')
     if MOBILE_GPU.search(renderer) and device == 'desktop' and os in ('windows', 'macos'):
         out.append('phone GPU on a desktop')
     if browser == 'safari' and card.get('renderer') and 'Apple' not in renderer:
@@ -187,21 +193,25 @@ def problems(fp: Any) -> List[str]:
     return out
 
 
-def audit(generator: Any, count: int) -> Dict[str, Any]:
+def audit(generator: Any, count: int, gpu: str = 'hardware') -> Dict[str, Any]:
     """Generates `count` fingerprints, half unconstrained and half cycling through every browser, OS
-    and device class the data has, and checks each. Returns counts and a few examples per problem."""
+    and device class the data has, and checks each. Returns counts and a few examples per problem.
+
+    gpu: the kind generated and checked for, as in Generator.generate.
+    """
     classes = []
     for browser in generator.values('client.browser'):
         for os in generator.values('client.os'):
             for device in generator.values('client.device'):
-                if browser and os and device and generator.probability(browser=browser, os=os, device=device) > 0:
-                    classes.append({'browser': browser, 'os': os, 'device': device})
+                spec = {'browser': browser, 'os': os, 'device': device}
+                if browser and os and device and generator.probability(**spec, gpu=gpu) > 0:
+                    classes.append(spec)
     failures: Dict[str, List[str]] = {}
     failed = 0
     for i in range(count):
         spec = classes[(i // 2) % len(classes)] if classes and i % 2 else {}
-        fp = generator.generate(**spec)
-        found = problems(fp)
+        fp = generator.generate(**spec, gpu=gpu)
+        found = problems(fp, gpu)
         for key in ('browser', 'os', 'device'):
             if key in spec and getattr(fp, key) != spec[key]:
                 found.append(f'{key} constraint ignored')
@@ -212,6 +222,7 @@ def audit(generator: Any, count: int) -> Dict[str, Any]:
             examples.append(f'{fp.browser}/{fp.os}/{fp.device}: {fp.user_agent}')
     return {
         'count': count,
+        'gpu': gpu,
         'classes': len(classes),
         'failed': failed,
         'problems': {name: {'count': len(ex), 'examples': ex[:3]} for name, ex in
