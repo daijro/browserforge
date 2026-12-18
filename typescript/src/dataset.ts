@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, extname, join } from "node:path";
 import { gunzipSync, inflateRawSync } from "node:zlib";
 import { DataError } from "./errors.js";
+import { FONT_NODES, FontCatalogue } from "./fonts.js";
 import { Network, Node, type Table } from "./network.js";
 import { parseUserAgent } from "./useragent.js";
 import { encode, type Nodes } from "./values.js";
@@ -205,6 +206,8 @@ function alignPrimaryLanguage(network: Network): void {
 
 export class Dataset {
 	private deviceRows?: Nodes[];
+	/** The catalogue of a release whose fonts are drawn as a base, groups and extra families. */
+	readonly fontGroups?: FontCatalogue;
 
 	private constructor(
 		readonly fingerprint: Network,
@@ -213,9 +216,13 @@ export class Dataset {
 		readonly manifest: Manifest,
 		readonly directory: string,
 		private readonly devicesPath?: string,
+		fontGroups?: unknown,
 	) {
+		// 1: BrowserForge 1.2.4's five files. 2: the fingerprint network carries the client.* nodes.
+		// 3: fonts are drawn as fonts.base, fonts.groups and fonts.extra, and the fingerprint
+		// network's file carries the catalogue behind their ids as `fontGroups` (fonts.ts).
 		const format = manifest.format ?? 1;
-		if (format !== 1 && format !== 2)
+		if (format !== 1 && format !== 2 && format !== 3)
 			throw new DataError(`Unsupported data release format ${format}`);
 		if (
 			!fingerprint.byName.has("userAgent") ||
@@ -229,6 +236,20 @@ export class Dataset {
 		if (clientNodes.some((name) => !fingerprint.byName.has(name)))
 			addLegacyClientNodes(fingerprint);
 		alignPrimaryLanguage(fingerprint);
+		const drawn = FONT_NODES.filter((name) => fingerprint.byName.has(name));
+		if (fontGroups !== undefined && fontGroups !== null) {
+			if (drawn.length !== FONT_NODES.length) {
+				const missing = FONT_NODES.filter((name) => !drawn.includes(name));
+				throw new DataError(
+					`The data release has font groups but no ${missing.join(", ")} node`,
+				);
+			}
+			this.fontGroups = new FontCatalogue(fontGroups);
+		} else if (drawn.length) {
+			throw new DataError(
+				`The data release has ${drawn.join(", ")} but no fontGroups catalogue`,
+			);
+		}
 	}
 
 	static load(
@@ -248,13 +269,17 @@ export class Dataset {
 				(isFile(defaultDevices) ? defaultDevices : undefined);
 			if (compact.every((name) => isFile(join(root, name)))) {
 				verifyFiles(root, compact, manifest);
+				const definition = jsonFile<Parameters<typeof Network.fromCompact>[0]>(
+					join(root, compact[0]),
+				);
 				return new Dataset(
-					Network.fromCompact(jsonFile(join(root, compact[0]))),
+					Network.fromCompact(definition),
 					Network.fromCompact(jsonFile(join(root, compact[1]))),
 					jsonFile(join(root, compact[2])),
 					manifest,
 					root,
 					devicesPath,
+					definition.fontGroups,
 				);
 			}
 			const rawRoot = isFile(join(root, raw[0]))
@@ -266,13 +291,17 @@ export class Dataset {
 				);
 			}
 			verifyFiles(rawRoot, raw, manifest, "browserforge/");
+			const definition = zipJson<
+				Parameters<typeof Network.fromBrowserForge>[0]
+			>(join(rawRoot, raw[0]));
 			return new Dataset(
-				Network.fromBrowserForge(zipJson(join(rawRoot, raw[0]))),
+				Network.fromBrowserForge(definition),
 				Network.fromBrowserForge(zipJson(join(rawRoot, raw[1]))),
 				jsonFile(join(rawRoot, raw[2])),
 				manifest,
 				root,
 				devicesPath,
+				definition.fontGroups,
 			);
 		} catch (error) {
 			if (error instanceof DataError) throw error;

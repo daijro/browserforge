@@ -15,7 +15,7 @@ from datetime import date
 from pathlib import Path
 
 from browserforge import Dataset, Generator
-from browserforge.core.dataset import COMPACT_FILES, RAW_FILES
+from browserforge.core.dataset import COMPACT_FILES, FORMATS, RAW_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 TAG_PATTERN = re.compile(r'\d{4}\.\d{2}\.\d{2}')
@@ -42,7 +42,7 @@ def release_manifest(source: Path, expected_tag: str | None = None) -> dict:
     ):
         raise ValueError('Malformed public list or private device data marked public')
     source_format = manifest.get('format', 1)
-    if type(source_format) is not int or source_format not in (1, 2):
+    if type(source_format) is not int or source_format not in FORMATS:
         raise ValueError(f'Unsupported fp-process data format {source_format!r}')
     k = (manifest.get('browserforge') or {}).get('k')
     if type(k) is not int or k < 5:

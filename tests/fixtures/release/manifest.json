@@ -1,6 +1,6 @@
 {
  "tag": "2026.12.01",
- "format": 2,
+ "format": 3,
  "pipeline": 11,
  "window": {
   "start": "2026-09-02T00:00:00+00:00",
@@ -69,7 +69,11 @@
    "gpu.model",
    "gpu.class",
    "battery",
-   "display.hz"
+   "display.hz",
+   "fonts.base",
+   "fonts.groups",
+   "fonts.extra",
+   "baseFonts"
   ],
   "left_out": {
    "fingerprint": [],
@@ -100,7 +104,7 @@
    "audioCodecs": 1,
    "videoCodecs": 2,
    "multimediaDevices": 1,
-   "fonts": 53,
+   "fonts": 10,
    "navigator.languages": 4,
    "navigator.language": 4,
    "cpu.arch": 2,
@@ -114,7 +118,11 @@
    "gpu.model": 14,
    "gpu.class": 7,
    "battery": 2,
-   "display.hz": 3
+   "display.hz": 3,
+   "fonts.base": 6,
+   "fonts.groups": 10,
+   "fonts.extra": 17,
+   "baseFonts": 13
   }
  },
  "browserforge_library": "2",
@@ -197,8 +205,8 @@
    "sha256": "c109717409423a7c6b382df55b0eed34cf4c5c895c775abdb01af89459e5020e"
   },
   "browserforge/fingerprint-network-definition.zip": {
-   "bytes": 21053,
-   "sha256": "26e8ceff688c86a7349b32ba66c7e4e086c71463ae526dc6a635b5a65782334d"
+   "bytes": 22762,
+   "sha256": "19a6301a8370fef236ecfe98e8b2f75deb0be8891812af88c218bc55b5095244"
   },
   "browserforge/header-network-definition.zip": {
    "bytes": 12926,
@@ -213,8 +221,8 @@
    "sha256": "67c02bb534f157055e425e3d3fa932f927e7f25ffa7547992c389f2675d0c5c8"
   },
   "devices.jsonl.gz": {
-   "bytes": 144642,
-   "sha256": "1429fe04b3e209c9bbb4d3b6f19f32bbc32a0e9480aaade6a89c310e938536da"
+   "bytes": 169324,
+   "sha256": "c4e708621144ad50b91ccee66b5279f63afeebbcb256adf2ef729cfdcac80e6a"
   },
   "devices.parquet": {
    "bytes": 106555,

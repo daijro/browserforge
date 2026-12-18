@@ -6,6 +6,8 @@ export {
 	InvalidNode,
 	RestrictiveConstraints,
 } from "./errors.js";
+export { FontCatalogue, fontProblems, lintFontGroups } from "./fonts.js";
+export type { FontBase, FontGroup, FontGroups, Fonts } from "./fonts.js";
 export { Fingerprint, Generator, Screen } from "./generator.js";
 export type {
 	Browser,

@@ -4,6 +4,12 @@ import {
 	InvalidNode,
 	RestrictiveConstraints,
 } from "./errors.js";
+import {
+	composeFonts,
+	type FontCatalogue,
+	type Fonts,
+	fontsOf,
+} from "./fonts.js";
 import { type GpuKind, gpuTest } from "./gpu.js";
 import * as H from "./headers.js";
 import { type Evidence, Network, type Node } from "./network.js";
@@ -134,9 +140,15 @@ export class Fingerprint implements FingerprintData {
 		readonly httpVersion: H.HttpVersion,
 		readonly source: Source,
 		readonly dataTag: string | null,
+		fontCatalogue?: FontCatalogue,
 	) {
 		this.nodes = structuredClone(nodes);
+		// Not enumerable: the catalogue belongs to the data release, not to this fingerprint's JSON.
+		Object.defineProperty(this, "fontCatalogue", { value: fontCatalogue });
 	}
+
+	/** The data release's font-group catalogue, which fontProblems checks the fonts against. */
+	declare readonly fontCatalogue?: FontCatalogue;
 
 	get browser(): string | null {
 		return text(this.nodes["client.browser"]);
@@ -153,6 +165,13 @@ export class Fingerprint implements FingerprintData {
 	}
 	get userAgent(): string | null {
 		return text(this.nodes.userAgent);
+	}
+	/**
+	 * The fonts as a base id, group ids, extra families, and `families`, the full list
+	 * (nodes.fonts). A release without font groups has only the full list.
+	 */
+	get fonts(): Fonts {
+		return fontsOf(this.nodes);
 	}
 
 	get(path: string): Value;
@@ -412,17 +431,21 @@ export class Generator {
 				httpVersion,
 				source,
 				this.dataset.tag,
+				this.dataset.fontGroups,
 			);
 		}
 		const network = this.dataset.fingerprint;
 		const assignment = network.sample(this.rng, buildEvidence(network, tests));
-		const nodes = joinWindow(
-			Object.fromEntries(
-				network.nodes.map((node) => [
-					node.name,
-					node.decodedValues()[assignment[node.index]],
-				]),
+		const nodes = composeFonts(
+			joinWindow(
+				Object.fromEntries(
+					network.nodes.map((node) => [
+						node.name,
+						node.decodedValues()[assignment[node.index]],
+					]),
+				),
 			),
+			this.dataset.fontGroups,
 		);
 		const [headers, httpVersion] = H.forFingerprint(
 			this.dataset,
@@ -436,6 +459,7 @@ export class Generator {
 			httpVersion,
 			source,
 			this.dataset.tag,
+			this.dataset.fontGroups,
 		);
 	}
 

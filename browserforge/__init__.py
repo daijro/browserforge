@@ -17,6 +17,7 @@ from .core.errors import (
     InvalidNode,
     RestrictiveConstraints,
 )
+from .core.fonts import Fonts
 from .core.generator import Fingerprint, Generator, Screen
 from .core.headers import accept_language
 from .core.rng import Rng
@@ -28,6 +29,7 @@ __all__ = [
     'DataError',
     'Dataset',
     'Fingerprint',
+    'Fonts',
     'Generator',
     'InvalidConstraints',
     'InvalidNode',

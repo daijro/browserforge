@@ -16,6 +16,9 @@ console.log(generator.trace("screen.width", { browser: "firefox" }));
 
 // A machine with no GPU renders WebGL in software: match it.
 const honest = generator.generate({ os: "linux", gpu: "software" });
+
+// How the font list is made up: the OS base, the font groups on top, single families.
+const { base, groups, extra, families } = fingerprint.fonts;
 ```
 
 Requires Node.js 20 or newer. The package bundles the weekly model, the same
