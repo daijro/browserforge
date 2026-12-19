@@ -148,11 +148,13 @@ jobs:
 
           import browserforge
           from browserforge import Generator
+          from browserforge.injectors.utils import utils_js
 
           assert browserforge.__version__ == os.environ['VERSION']
           g = Generator(seed=0)
           assert g.dataset.tag == os.environ['TAG']
           assert not g.dataset.has_devices
+          assert utils_js()
           PY
           venv/bin/python -m browserforge audit --count 2000 --seed 1 > /dev/null
           npm init -y >/dev/null

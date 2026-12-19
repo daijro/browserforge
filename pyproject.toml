@@ -39,9 +39,9 @@ browserforge = "browserforge.__main__:main"
 Repository = "https://github.com/daijro/browserforge"
 
 [tool.hatch.build]
-# The weekly model, written by scripts/build_data_packages.py at release time. It is gitignored,
-# so it has to be listed as an artifact to be packaged.
-artifacts = ["/browserforge/data/*"]
+# The weekly model, written by scripts/build_data_packages.py at release time, and the injector
+# scripts match the `data/` pattern in .gitignore, so they have to be listed as artifacts to be packaged.
+artifacts = ["/browserforge/data/*", "/browserforge/injectors/data/*"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["browserforge"]
