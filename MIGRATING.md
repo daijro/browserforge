@@ -43,6 +43,42 @@ as the user agent, update the corresponding request headers from the same
 launcher inputs. Exercise the launcher config tests for both Chrome and Firefox
 with the first production data package before switching the dependency.
 
+## Fonts: base, groups, and extra families
+
+From BrowserForge 2.1 and data release format 3, a fingerprint's fonts are
+drawn as an OS base, font groups, and extra families. `get("fonts")` still
+returns the full list, computed from those parts, so a mapper that reads it
+keeps working. Formats 1 and 2 still load and behave as before.
+
+| Need | BrowserForge |
+| --- | --- |
+| The full family list | `fingerprint.fonts.families`, or `get("fonts")` as before |
+| The OS version's font set | `fingerprint.fonts.base` (`get("fonts.base")`) |
+| Installed font groups | `fingerprint.fonts.groups` (`get("fonts.groups")`) |
+| Families installed one by one | `fingerprint.fonts.extra` (`get("fonts.extra")`) |
+| Which families an id stands for | `generator.dataset.font_groups.raw` in Python, `generator.dataset.fontGroups.raw` in TypeScript: per OS, `bases` and `groups` |
+| Only groups the browser can render | `conditions={"fonts.groups": lambda groups: set(groups) <= renderable}`, or `{ "fonts.groups": (groups) => groups.every((id) => renderable.has(id)) }` |
+| The distribution of group sets | `generator.trace("fonts.groups", os="windows")` |
+
+A launcher that drew its own font list from units and odds can take
+`fonts.base`, `fonts.groups`, and `fonts.extra` instead and keep one source for
+them. A group is always whole: a browser that can render only part of a group
+should exclude the group with a condition, not filter its families out of the
+list afterwards. To give an identity that was stored before format 3 its
+groups, draw from `trace("fonts.groups", ...)` with the identity's own seed and
+store the result with it: the weekly model's odds move.
+
+With format 3 data, `fonts` is not a network node for desktop devices, so
+`trace("fonts")`, `values("fonts")`, and a condition on `fonts` describe only
+devices without a base (phones). Put conditions on the three parts.
+
+The consistency checks (`browserforge.core.consistency.problems` in Python,
+`fontProblems` in TypeScript) hold a format-3 fingerprint's fonts to its
+catalogue: the base and groups belong to its OS, the list is exactly their
+families plus the extra ones, no bundle is partial, extra families come from
+the OS's alacarte groups, a group for one locale matches the first language,
+phones have none, and every `baseFonts` family is in the list.
+
 ## Coverage against the pinned fpgen model
 
 The reference is the 120-node fpgen `model-2/2026` pinned by Camoucore.

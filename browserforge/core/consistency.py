@@ -9,6 +9,7 @@ browserforge audit`), and a release with any failure does not ship.
 import re
 from typing import Any, Dict, List, Optional
 
+from . import fonts as F
 from . import gpu as G
 from .useragent import parse as parse_ua
 
@@ -225,6 +226,71 @@ def problems(fp: Any, gpu: str = 'hardware') -> List[str]:
     fonts = nodes.get('fonts')
     if fonts is not None and not fonts:
         out.append('no fonts')
+    out.extend(font_problems(fp))
+    return out
+
+
+def font_problems(fp: Any) -> List[str]:
+    """The contradictions in a fingerprint's fonts, for a data release that draws them as an OS
+    base, font groups and extra families (format 3); [] for an older release, which has only a list.
+
+    fonts.ts holds the same rules, with the same wording.
+    """
+    nodes: Dict[str, Any] = fp.nodes
+    catalogue = getattr(fp, '_font_groups', None)
+    if catalogue is None or 'fonts.base' not in nodes:
+        return []
+    out: List[str] = []
+    os, base = fp.os, nodes.get('fonts.base')
+    groups = nodes.get('fonts.groups') if isinstance(nodes.get('fonts.groups'), list) else []
+    extra = nodes.get('fonts.extra') if isinstance(nodes.get('fonts.extra'), list) else []
+    fonts = nodes.get('fonts') if isinstance(nodes.get('fonts'), list) else None
+    known = catalogue.groups(os)
+
+    # 1. The base is one of the OS's own.
+    if base is not None and base not in catalogue.bases(os):
+        out.append('font base of another OS')
+    if base is None and (groups or extra):
+        out.append('font groups without a base')
+    # 2. Every group is a bundle of that OS.
+    if any(not isinstance(g, str) or known.get(g, {}).get('kind') != 'bundle' for g in groups):
+        out.append("font group outside the OS's catalogue")
+    if base is not None:
+        # 3. The list is the base, the groups and the extra families, exactly: nothing more, nothing
+        # less, and a bundle is there whole or not at all.
+        have = {f for f in fonts or () if isinstance(f, str)}
+        if fonts is None or len(have) != len(fonts) or have != set(catalogue.families(os, base, groups, extra)):
+            out.append('fonts differ from their base, groups and extra')
+        for group in known.values():
+            if group['kind'] == 'bundle' and 0 < sum(f in have for f in group['fonts']) < len(group['fonts']):
+                out.append('partial font bundle')
+                break
+        # 4. No family that only another OS ships.
+        foreign = catalogue.foreign(os)
+        if any(f in foreign for f in have):
+            out.append('font of another OS')
+    # 5. Extra families come from the OS's alacarte pools, once each, and repeat nothing.
+    loose = {f for group in known.values() if group['kind'] == 'alacarte' for f in group['fonts']}
+    if len({f for f in extra if isinstance(f, str)}) != len(extra) or any(f not in loose for f in extra if isinstance(f, str)):
+        out.append("extra font outside the OS's alacarte groups")
+    # 6. A group for one locale is on a device that speaks it.
+    language = F.first_language(nodes)
+    if any(isinstance(g, str) and not catalogue.applies(os, g, language) for g in groups):
+        out.append('font group for another locale')
+    # 7. Nothing is installed onto a phone's fonts.
+    if fp.device in ('mobile', 'tablet') and (base is not None or groups or extra):
+        out.append(f'font groups on a {fp.device}')
+    # 8. A family that measures like a generic one (baseFonts) is installed.
+    base_fonts = nodes.get('baseFonts')
+    if fonts is not None and isinstance(base_fonts, dict):
+        have = {f for f in fonts if isinstance(f, str)}
+        if any(
+            not isinstance(f, str) or f not in have
+            for families in base_fonts.values()
+            if isinstance(families, list)
+            for f in families
+        ):
+            out.append('baseFonts family missing from fonts')
     return out
 
 

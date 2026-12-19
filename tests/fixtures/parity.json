@@ -115,9 +115,12 @@
             "Calibri",
             "Cambria",
             "Candara",
+            "Cascadia Code",
+            "Cascadia Mono",
             "Consolas",
             "Courier New",
             "Ebrima",
+            "Roboto",
             "Segoe UI",
             "Tahoma",
             "Times New Roman",
@@ -191,14 +194,307 @@
             "dischargingTime": null,
             "level": 1
           },
-          "display.hz": 60
+          "display.hz": 60,
+          "fonts.base": "win11",
+          "fonts.groups": [
+            "cascadia"
+          ],
+          "fonts.extra": [
+            "Roboto"
+          ],
+          "baseFonts": {
+            "monospace": [
+              "Consolas",
+              "Cascadia Mono"
+            ],
+            "sans-serif": [
+              "Arial"
+            ]
+          }
         },
         "headers": {
           "sec-ch-ua": "\"Chromium\";v=\"158\", \"Google Chrome\";v=\"158\", \"Not.A/Brand\";v=\"99\"",
           "sec-ch-ua-mobile": "?0",
           "sec-ch-ua-platform": "\"Windows\"",
+          "Upgrade-Insecure-Requests": "1",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "Sec-Fetch-Site": "none",
+          "Sec-Fetch-Mode": "navigate",
+          "Sec-Fetch-User": "?1",
+          "Sec-Fetch-Dest": "document",
+          "Accept-Encoding": "gzip, deflate, br, zstd",
+          "Accept-Language": "en-US,en;q=0.9",
+          "Priority": "u=0, i"
+        },
+        "httpVersion": "1.1",
+        "source": "network",
+        "dataTag": "2026.12.01"
+      },
+      "headerOrder": [
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "sec-ch-ua-platform",
+        "Upgrade-Insecure-Requests",
+        "User-Agent",
+        "Accept",
+        "Sec-Fetch-Site",
+        "Sec-Fetch-Mode",
+        "Sec-Fetch-User",
+        "Sec-Fetch-Dest",
+        "Accept-Encoding",
+        "Accept-Language",
+        "Priority"
+      ],
+      "fonts": {
+        "base": "win11",
+        "groups": [
+          "cascadia"
+        ],
+        "extra": [
+          "Roboto"
+        ],
+        "families": [
+          "Arial",
+          "Bahnschrift",
+          "Calibri",
+          "Cambria",
+          "Candara",
+          "Cascadia Code",
+          "Cascadia Mono",
+          "Consolas",
+          "Courier New",
+          "Ebrima",
+          "Roboto",
+          "Segoe UI",
+          "Tahoma",
+          "Times New Roman",
+          "Verdana"
+        ]
+      }
+    },
+    {
+      "fingerprint": {
+        "nodes": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+          "client.browser": "chrome",
+          "client.browserVersion": 157,
+          "client.os": "windows",
+          "client.device": "desktop",
+          "userAgentData": {
+            "brands": [
+              {
+                "brand": "Chromium",
+                "version": "157"
+              },
+              {
+                "brand": "Google Chrome",
+                "version": "157"
+              },
+              {
+                "brand": "Not.A/Brand",
+                "version": "99"
+              }
+            ],
+            "mobile": false,
+            "platform": "Windows",
+            "architecture": "x86",
+            "bitness": "64",
+            "fullVersionList": [
+              {
+                "brand": "Chromium",
+                "version": "157"
+              },
+              {
+                "brand": "Google Chrome",
+                "version": "157"
+              },
+              {
+                "brand": "Not.A/Brand",
+                "version": "99"
+              }
+            ],
+            "model": "",
+            "platformVersion": "19.0.0",
+            "uaFullVersion": "157.0.0.0"
+          },
+          "appCodeName": "Mozilla",
+          "appName": "Netscape",
+          "appVersion": "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+          "doNotTrack": null,
+          "extraProperties": {
+            "vendorFlavors": [
+              "chrome"
+            ],
+            "globalPrivacyControl": null,
+            "pdfViewerEnabled": true,
+            "installedApps": []
+          },
+          "maxTouchPoints": 0,
+          "oscpu": null,
+          "webdriver": false,
+          "product": "Gecko",
+          "productSub": "20030107",
+          "vendor": "Google Inc.",
+          "vendorSub": null,
+          "platform": "Win32",
+          "pluginsData": {
+            "plugins": [
+              {
+                "name": "PDF Viewer",
+                "description": "Portable Document Format",
+                "filename": "internal-pdf-viewer",
+                "mimeTypes": [
+                  {
+                    "type": "application/pdf",
+                    "suffixes": "pdf",
+                    "description": "Portable Document Format",
+                    "enabledPlugin": "PDF Viewer"
+                  }
+                ]
+              }
+            ],
+            "mimeTypes": [
+              "Portable Document Format~~application/pdf~~pdf"
+            ]
+          },
+          "audioCodecs": {
+            "ogg": "probably",
+            "mp3": "probably",
+            "wav": "probably",
+            "m4a": "maybe",
+            "aac": "probably"
+          },
+          "videoCodecs": {
+            "ogg": "probably",
+            "h264": "probably",
+            "webm": "probably"
+          },
+          "multimediaDevices": {
+            "speakers": [
+              {
+                "deviceId": "",
+                "kind": "audiooutput",
+                "label": "",
+                "groupId": ""
+              }
+            ],
+            "micros": [],
+            "webcams": []
+          },
+          "fonts": [
+            "Aptos",
+            "Arial",
+            "Bahnschrift",
+            "Bodoni MT",
+            "Calibri",
+            "Cambria",
+            "Candara",
+            "Cascadia Code",
+            "Cascadia Mono",
+            "Consolas",
+            "Courier New",
+            "Ebrima",
+            "Lato",
+            "Perpetua",
+            "Segoe UI",
+            "Tahoma",
+            "Times New Roman",
+            "Verdana"
+          ],
+          "navigator.languages": [
+            "en-US",
+            "en"
+          ],
+          "navigator.language": "en-US",
+          "cpu.arch": "x86",
+          "videoCard": {
+            "renderer": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (AMD)"
+          },
+          "hardwareConcurrency": 16,
+          "deviceMemory": 8,
+          "screen": {
+            "availHeight": 720,
+            "availWidth": 1366,
+            "availTop": 0,
+            "availLeft": 0,
+            "colorDepth": 24,
+            "height": 768,
+            "pixelDepth": 24,
+            "width": 1366,
+            "devicePixelRatio": 1,
+            "pageXOffset": 0,
+            "pageYOffset": 0,
+            "innerHeight": 587,
+            "outerHeight": 720,
+            "outerWidth": 1366,
+            "innerWidth": 1366,
+            "screenX": 0,
+            "clientWidth": 1351,
+            "clientHeight": 587,
+            "hasHDR": false
+          },
+          "network.navigationHeaderOrder": [
+            "sec-ch-ua",
+            "sec-ch-ua-mobile",
+            "sec-ch-ua-platform",
+            "upgrade-insecure-requests",
+            "user-agent",
+            "accept",
+            "sec-fetch-site",
+            "sec-fetch-mode",
+            "sec-fetch-dest",
+            "referer",
+            "accept-encoding",
+            "accept-language",
+            "priority"
+          ],
+          "webgl": {
+            "renderer": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (AMD)",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 16384
+            }
+          },
+          "gpu.model": "AMD Radeon RX 6600",
+          "gpu.class": "discrete-mid",
+          "battery": {
+            "charging": true,
+            "chargingTime": 0,
+            "dischargingTime": null,
+            "level": 1
+          },
+          "display.hz": 144,
+          "fonts.base": "win11",
+          "fonts.groups": [
+            "cascadia",
+            "office"
+          ],
+          "fonts.extra": [
+            "Lato"
+          ],
+          "baseFonts": {
+            "monospace": [
+              "Consolas",
+              "Cascadia Mono"
+            ],
+            "sans-serif": [
+              "Arial"
+            ]
+          }
+        },
+        "headers": {
+          "sec-ch-ua": "\"Chromium\";v=\"157\", \"Google Chrome\";v=\"157\", \"Not.A/Brand\";v=\"99\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
           "upgrade-insecure-requests": "1",
-          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
           "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
           "sec-fetch-site": "none",
           "sec-fetch-mode": "navigate",
@@ -226,13 +522,267 @@
         "accept-encoding",
         "accept-language",
         "priority"
-      ]
+      ],
+      "fonts": {
+        "base": "win11",
+        "groups": [
+          "cascadia",
+          "office"
+        ],
+        "extra": [
+          "Lato"
+        ],
+        "families": [
+          "Aptos",
+          "Arial",
+          "Bahnschrift",
+          "Bodoni MT",
+          "Calibri",
+          "Cambria",
+          "Candara",
+          "Cascadia Code",
+          "Cascadia Mono",
+          "Consolas",
+          "Courier New",
+          "Ebrima",
+          "Lato",
+          "Perpetua",
+          "Segoe UI",
+          "Tahoma",
+          "Times New Roman",
+          "Verdana"
+        ]
+      }
     },
     {
       "fingerprint": {
         "nodes": {
-          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
           "client.browser": "chrome",
+          "client.browserVersion": 157,
+          "client.os": "android",
+          "client.device": "mobile",
+          "userAgentData": {
+            "brands": [
+              {
+                "brand": "Chromium",
+                "version": "157"
+              },
+              {
+                "brand": "Google Chrome",
+                "version": "157"
+              },
+              {
+                "brand": "Not.A/Brand",
+                "version": "99"
+              }
+            ],
+            "mobile": true,
+            "platform": "Android",
+            "architecture": "arm",
+            "bitness": "64",
+            "fullVersionList": [
+              {
+                "brand": "Chromium",
+                "version": "157"
+              },
+              {
+                "brand": "Google Chrome",
+                "version": "157"
+              },
+              {
+                "brand": "Not.A/Brand",
+                "version": "99"
+              }
+            ],
+            "model": "",
+            "platformVersion": "10.0.0",
+            "uaFullVersion": "157.0.0.0"
+          },
+          "appCodeName": "Mozilla",
+          "appName": "Netscape",
+          "appVersion": "5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+          "doNotTrack": null,
+          "extraProperties": {
+            "vendorFlavors": [
+              "chrome"
+            ],
+            "globalPrivacyControl": null,
+            "pdfViewerEnabled": false,
+            "installedApps": []
+          },
+          "maxTouchPoints": 5,
+          "oscpu": null,
+          "webdriver": false,
+          "product": "Gecko",
+          "productSub": "20030107",
+          "vendor": "Google Inc.",
+          "vendorSub": null,
+          "platform": "Linux armv81",
+          "pluginsData": {
+            "plugins": [],
+            "mimeTypes": []
+          },
+          "audioCodecs": {
+            "ogg": "probably",
+            "mp3": "probably",
+            "wav": "probably",
+            "m4a": "maybe",
+            "aac": "probably"
+          },
+          "videoCodecs": {
+            "ogg": "probably",
+            "h264": "probably",
+            "webm": "probably"
+          },
+          "multimediaDevices": {
+            "speakers": [
+              {
+                "deviceId": "",
+                "kind": "audiooutput",
+                "label": "",
+                "groupId": ""
+              }
+            ],
+            "micros": [],
+            "webcams": []
+          },
+          "fonts": [
+            "Droid Sans Mono",
+            "Noto Sans",
+            "Roboto"
+          ],
+          "navigator.languages": [
+            "en-US",
+            "en"
+          ],
+          "navigator.language": "en-US",
+          "cpu.arch": "arm",
+          "videoCard": {
+            "renderer": "Adreno (TM) 740",
+            "vendor": "Qualcomm"
+          },
+          "hardwareConcurrency": 8,
+          "deviceMemory": 8,
+          "screen": {
+            "availHeight": 915,
+            "availWidth": 412,
+            "availTop": 0,
+            "availLeft": 0,
+            "colorDepth": 24,
+            "height": 915,
+            "pixelDepth": 24,
+            "width": 412,
+            "devicePixelRatio": 2.625,
+            "pageXOffset": 0,
+            "pageYOffset": 0,
+            "innerHeight": 915,
+            "outerHeight": 915,
+            "outerWidth": 412,
+            "innerWidth": 412,
+            "screenX": 0,
+            "clientWidth": 412,
+            "clientHeight": 915,
+            "hasHDR": false
+          },
+          "network.navigationHeaderOrder": [
+            "sec-ch-ua",
+            "sec-ch-ua-mobile",
+            "sec-ch-ua-platform",
+            "upgrade-insecure-requests",
+            "user-agent",
+            "accept",
+            "sec-fetch-site",
+            "sec-fetch-mode",
+            "sec-fetch-dest",
+            "referer",
+            "accept-encoding",
+            "accept-language",
+            "priority"
+          ],
+          "webgl": {
+            "renderer": "Adreno (TM) 740",
+            "vendor": "Qualcomm",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 8192
+            }
+          },
+          "gpu.model": "Adreno (TM) 740",
+          "gpu.class": "mobile",
+          "battery": {
+            "charging": true,
+            "chargingTime": 0,
+            "dischargingTime": null,
+            "level": 1
+          },
+          "display.hz": 120,
+          "fonts.base": null,
+          "fonts.groups": [],
+          "fonts.extra": [],
+          "baseFonts": {
+            "monospace": [
+              "Droid Sans Mono"
+            ],
+            "sans-serif": [
+              "Noto Sans"
+            ]
+          }
+        },
+        "headers": {
+          "sec-ch-ua": "\"Chromium\";v=\"157\", \"Google Chrome\";v=\"157\", \"Not.A/Brand\";v=\"99\"",
+          "sec-ch-ua-mobile": "?1",
+          "sec-ch-ua-platform": "\"Android\"",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "sec-fetch-site": "none",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-user": "?1",
+          "sec-fetch-dest": "document",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-US,en;q=0.9",
+          "priority": "u=0, i"
+        },
+        "httpVersion": "2",
+        "source": "network",
+        "dataTag": "2026.12.01"
+      },
+      "headerOrder": [
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "sec-ch-ua-platform",
+        "upgrade-insecure-requests",
+        "user-agent",
+        "accept",
+        "sec-fetch-site",
+        "sec-fetch-mode",
+        "sec-fetch-user",
+        "sec-fetch-dest",
+        "accept-encoding",
+        "accept-language",
+        "priority"
+      ],
+      "fonts": {
+        "base": null,
+        "groups": [],
+        "extra": [],
+        "families": [
+          "Droid Sans Mono",
+          "Noto Sans",
+          "Roboto"
+        ]
+      }
+    },
+    {
+      "fingerprint": {
+        "nodes": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+          "client.browser": "edge",
           "client.browserVersion": 158,
           "client.os": "windows",
           "client.device": "desktop",
@@ -243,7 +793,7 @@
                 "version": "158"
               },
               {
-                "brand": "Google Chrome",
+                "brand": "Microsoft Edge",
                 "version": "158"
               },
               {
@@ -261,7 +811,7 @@
                 "version": "158"
               },
               {
-                "brand": "Google Chrome",
+                "brand": "Microsoft Edge",
                 "version": "158"
               },
               {
@@ -275,7 +825,451 @@
           },
           "appCodeName": "Mozilla",
           "appName": "Netscape",
-          "appVersion": "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "appVersion": "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+          "doNotTrack": null,
+          "extraProperties": {
+            "vendorFlavors": [
+              "chrome"
+            ],
+            "globalPrivacyControl": null,
+            "pdfViewerEnabled": true,
+            "installedApps": []
+          },
+          "maxTouchPoints": 0,
+          "oscpu": null,
+          "webdriver": false,
+          "product": "Gecko",
+          "productSub": "20030107",
+          "vendor": "Google Inc.",
+          "vendorSub": null,
+          "platform": "Win32",
+          "pluginsData": {
+            "plugins": [
+              {
+                "name": "PDF Viewer",
+                "description": "Portable Document Format",
+                "filename": "internal-pdf-viewer",
+                "mimeTypes": [
+                  {
+                    "type": "application/pdf",
+                    "suffixes": "pdf",
+                    "description": "Portable Document Format",
+                    "enabledPlugin": "PDF Viewer"
+                  }
+                ]
+              }
+            ],
+            "mimeTypes": [
+              "Portable Document Format~~application/pdf~~pdf"
+            ]
+          },
+          "audioCodecs": {
+            "ogg": "probably",
+            "mp3": "probably",
+            "wav": "probably",
+            "m4a": "maybe",
+            "aac": "probably"
+          },
+          "videoCodecs": {
+            "ogg": "probably",
+            "h264": "probably",
+            "webm": "probably"
+          },
+          "multimediaDevices": {
+            "speakers": [
+              {
+                "deviceId": "",
+                "kind": "audiooutput",
+                "label": "",
+                "groupId": ""
+              }
+            ],
+            "micros": [],
+            "webcams": []
+          },
+          "fonts": [
+            "Aptos",
+            "Arial",
+            "Bahnschrift",
+            "Bodoni MT",
+            "Calibri",
+            "Cambria",
+            "Candara",
+            "Cascadia Code",
+            "Cascadia Mono",
+            "Consolas",
+            "Courier New",
+            "Ebrima",
+            "Perpetua",
+            "Segoe UI",
+            "Tahoma",
+            "Times New Roman",
+            "Verdana"
+          ],
+          "navigator.languages": [
+            "en-US",
+            "en"
+          ],
+          "navigator.language": "en-US",
+          "cpu.arch": "x86",
+          "videoCard": {
+            "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (NVIDIA)"
+          },
+          "hardwareConcurrency": 16,
+          "deviceMemory": 8,
+          "screen": {
+            "availHeight": 816,
+            "availWidth": 1536,
+            "availTop": 0,
+            "availLeft": 0,
+            "colorDepth": 24,
+            "height": 864,
+            "pixelDepth": 24,
+            "width": 1536,
+            "devicePixelRatio": 1.25,
+            "pageXOffset": 0,
+            "pageYOffset": 0,
+            "innerHeight": 683,
+            "outerHeight": 816,
+            "outerWidth": 1536,
+            "innerWidth": 1536,
+            "screenX": 0,
+            "clientWidth": 1521,
+            "clientHeight": 683,
+            "hasHDR": false
+          },
+          "network.navigationHeaderOrder": [
+            "sec-ch-ua",
+            "sec-ch-ua-mobile",
+            "sec-ch-ua-platform",
+            "upgrade-insecure-requests",
+            "user-agent",
+            "accept",
+            "sec-fetch-site",
+            "sec-fetch-mode",
+            "sec-fetch-dest",
+            "referer",
+            "accept-encoding",
+            "accept-language",
+            "priority"
+          ],
+          "webgl": {
+            "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (NVIDIA)",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 16384
+            }
+          },
+          "gpu.model": "NVIDIA GeForce RTX 3060",
+          "gpu.class": "discrete-mid",
+          "battery": {
+            "charging": true,
+            "chargingTime": 0,
+            "dischargingTime": null,
+            "level": 1
+          },
+          "display.hz": 60,
+          "fonts.base": "win11",
+          "fonts.groups": [
+            "cascadia",
+            "office"
+          ],
+          "fonts.extra": [],
+          "baseFonts": {
+            "monospace": [
+              "Consolas",
+              "Cascadia Mono"
+            ],
+            "sans-serif": [
+              "Arial"
+            ]
+          }
+        },
+        "headers": {
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Microsoft Edge\";v=\"158\", \"Not.A/Brand\";v=\"99\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "sec-fetch-site": "none",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-user": "?1",
+          "sec-fetch-dest": "document",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-US,en;q=0.9",
+          "priority": "u=0, i"
+        },
+        "httpVersion": "2",
+        "source": "network",
+        "dataTag": "2026.12.01"
+      },
+      "headerOrder": [
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "sec-ch-ua-platform",
+        "upgrade-insecure-requests",
+        "user-agent",
+        "accept",
+        "sec-fetch-site",
+        "sec-fetch-mode",
+        "sec-fetch-user",
+        "sec-fetch-dest",
+        "accept-encoding",
+        "accept-language",
+        "priority"
+      ],
+      "fonts": {
+        "base": "win11",
+        "groups": [
+          "cascadia",
+          "office"
+        ],
+        "extra": [],
+        "families": [
+          "Aptos",
+          "Arial",
+          "Bahnschrift",
+          "Bodoni MT",
+          "Calibri",
+          "Cambria",
+          "Candara",
+          "Cascadia Code",
+          "Cascadia Mono",
+          "Consolas",
+          "Courier New",
+          "Ebrima",
+          "Perpetua",
+          "Segoe UI",
+          "Tahoma",
+          "Times New Roman",
+          "Verdana"
+        ]
+      }
+    },
+    {
+      "fingerprint": {
+        "nodes": {
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+          "client.browser": "safari",
+          "client.browserVersion": 26,
+          "client.os": "ios",
+          "client.device": "mobile",
+          "userAgentData": null,
+          "appCodeName": "Mozilla",
+          "appName": "Netscape",
+          "appVersion": "5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+          "doNotTrack": null,
+          "extraProperties": {
+            "vendorFlavors": [],
+            "globalPrivacyControl": null,
+            "pdfViewerEnabled": false,
+            "installedApps": []
+          },
+          "maxTouchPoints": 5,
+          "oscpu": null,
+          "webdriver": false,
+          "product": "Gecko",
+          "productSub": "20030107",
+          "vendor": "Apple Computer, Inc.",
+          "vendorSub": null,
+          "platform": "iPhone",
+          "pluginsData": {
+            "plugins": [],
+            "mimeTypes": []
+          },
+          "audioCodecs": {
+            "ogg": "probably",
+            "mp3": "probably",
+            "wav": "probably",
+            "m4a": "maybe",
+            "aac": "probably"
+          },
+          "videoCodecs": {
+            "ogg": "",
+            "h264": "probably",
+            "webm": "probably"
+          },
+          "multimediaDevices": {
+            "speakers": [
+              {
+                "deviceId": "",
+                "kind": "audiooutput",
+                "label": "",
+                "groupId": ""
+              }
+            ],
+            "micros": [],
+            "webcams": []
+          },
+          "fonts": [
+            "Helvetica",
+            "Helvetica Neue",
+            "Menlo",
+            "Times New Roman"
+          ],
+          "navigator.languages": [
+            "en-US",
+            "en"
+          ],
+          "navigator.language": "en-US",
+          "cpu.arch": "arm",
+          "videoCard": {
+            "renderer": "Apple GPU",
+            "vendor": "Apple Inc."
+          },
+          "hardwareConcurrency": 8,
+          "deviceMemory": null,
+          "screen": {
+            "availHeight": 844,
+            "availWidth": 390,
+            "availTop": 0,
+            "availLeft": 0,
+            "colorDepth": 24,
+            "height": 844,
+            "pixelDepth": 24,
+            "width": 390,
+            "devicePixelRatio": 3,
+            "pageXOffset": 0,
+            "pageYOffset": 0,
+            "innerHeight": 844,
+            "outerHeight": 844,
+            "outerWidth": 390,
+            "innerWidth": 390,
+            "screenX": 0,
+            "clientWidth": 390,
+            "clientHeight": 844,
+            "hasHDR": false
+          },
+          "network.navigationHeaderOrder": [
+            "sec-fetch-dest",
+            "user-agent",
+            "accept",
+            "referer",
+            "sec-fetch-site",
+            "sec-fetch-mode",
+            "accept-language",
+            "priority",
+            "accept-encoding"
+          ],
+          "webgl": {
+            "renderer": "Apple GPU",
+            "vendor": "Apple Inc.",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 8192
+            }
+          },
+          "gpu.model": "Apple GPU",
+          "gpu.class": "mobile",
+          "battery": null,
+          "display.hz": 60,
+          "fonts.base": null,
+          "fonts.groups": [],
+          "fonts.extra": [],
+          "baseFonts": {
+            "monospace": [
+              "Menlo"
+            ],
+            "sans-serif": [
+              "Helvetica"
+            ]
+          }
+        },
+        "headers": {
+          "sec-fetch-dest": "document",
+          "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "sec-fetch-site": "none",
+          "sec-fetch-mode": "navigate",
+          "accept-language": "en-US,en;q=0.9",
+          "priority": "u=0, i",
+          "accept-encoding": "gzip, deflate, br"
+        },
+        "httpVersion": "2",
+        "source": "network",
+        "dataTag": "2026.12.01"
+      },
+      "headerOrder": [
+        "sec-fetch-dest",
+        "user-agent",
+        "accept",
+        "sec-fetch-site",
+        "sec-fetch-mode",
+        "accept-language",
+        "priority",
+        "accept-encoding"
+      ],
+      "fonts": {
+        "base": null,
+        "groups": [],
+        "extra": [],
+        "families": [
+          "Helvetica",
+          "Helvetica Neue",
+          "Menlo",
+          "Times New Roman"
+        ]
+      }
+    },
+    {
+      "fingerprint": {
+        "nodes": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36 OPR/123.0.0.0",
+          "client.browser": "opera",
+          "client.browserVersion": 123,
+          "client.os": "windows",
+          "client.device": "desktop",
+          "userAgentData": {
+            "brands": [
+              {
+                "brand": "Chromium",
+                "version": "139"
+              },
+              {
+                "brand": "Opera",
+                "version": "123"
+              },
+              {
+                "brand": "Not.A/Brand",
+                "version": "99"
+              }
+            ],
+            "mobile": false,
+            "platform": "Windows",
+            "architecture": "x86",
+            "bitness": "64",
+            "fullVersionList": [
+              {
+                "brand": "Chromium",
+                "version": "139"
+              },
+              {
+                "brand": "Opera",
+                "version": "123"
+              },
+              {
+                "brand": "Not.A/Brand",
+                "version": "99"
+              }
+            ],
+            "model": "",
+            "platformVersion": "19.0.0",
+            "uaFullVersion": "123.0.0.0"
+          },
+          "appCodeName": "Mozilla",
+          "appName": "Netscape",
+          "appVersion": "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36 OPR/123.0.0.0",
           "doNotTrack": null,
           "extraProperties": {
             "vendorFlavors": [
@@ -346,9 +1340,11 @@
             "Consolas",
             "Courier New",
             "Ebrima",
+            "Open Sans",
             "Segoe UI",
             "Tahoma",
-            "Times New Roman"
+            "Times New Roman",
+            "Verdana"
           ],
           "navigator.languages": [
             "en-US",
@@ -357,10 +1353,10 @@
           "navigator.language": "en-US",
           "cpu.arch": "x86",
           "videoCard": {
-            "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-            "vendor": "Google Inc. (Intel)"
+            "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (NVIDIA)"
           },
-          "hardwareConcurrency": 8,
+          "hardwareConcurrency": 12,
           "deviceMemory": 8,
           "screen": {
             "availHeight": 1032,
@@ -374,13 +1370,13 @@
             "devicePixelRatio": 1,
             "pageXOffset": 0,
             "pageYOffset": 0,
-            "innerHeight": 899,
+            "innerHeight": 947,
             "outerHeight": 1032,
             "outerWidth": 1920,
             "innerWidth": 1920,
             "screenX": 0,
             "clientWidth": 1905,
-            "clientHeight": 899,
+            "clientHeight": 947,
             "hasHDR": false
           },
           "network.navigationHeaderOrder": [
@@ -399,33 +1395,46 @@
             "priority"
           ],
           "webgl": {
-            "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (NVIDIA)",
             "supportedExtensions": [
               "ANGLE_instanced_arrays",
               "EXT_blend_minmax",
               "OES_texture_float"
             ],
             "parameters": {
-              "MAX_TEXTURE_SIZE": 8192
+              "MAX_TEXTURE_SIZE": 16384
             }
           },
-          "gpu.model": "Intel(R) UHD Graphics 620",
-          "gpu.class": "integrated-low",
+          "gpu.model": "NVIDIA GeForce RTX 3060",
+          "gpu.class": "discrete-mid",
           "battery": {
             "charging": true,
             "chargingTime": 0,
             "dischargingTime": null,
             "level": 1
           },
-          "display.hz": 60
+          "display.hz": 60,
+          "fonts.base": "win11",
+          "fonts.groups": [],
+          "fonts.extra": [
+            "Open Sans"
+          ],
+          "baseFonts": {
+            "monospace": [
+              "Consolas"
+            ],
+            "sans-serif": [
+              "Arial"
+            ]
+          }
         },
         "headers": {
-          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Google Chrome\";v=\"158\", \"Not.A/Brand\";v=\"99\"",
+          "sec-ch-ua": "\"Chromium\";v=\"139\", \"Opera\";v=\"123\", \"Not.A/Brand\";v=\"99\"",
           "sec-ch-ua-mobile": "?0",
           "sec-ch-ua-platform": "\"Windows\"",
           "upgrade-insecure-requests": "1",
-          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36 OPR/123.0.0.0",
           "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
           "sec-fetch-site": "none",
           "sec-fetch-mode": "navigate",
@@ -453,20 +1462,38 @@
         "accept-encoding",
         "accept-language",
         "priority"
-      ]
+      ],
+      "fonts": {
+        "base": "win11",
+        "groups": [],
+        "extra": [
+          "Open Sans"
+        ],
+        "families": [
+          "Arial",
+          "Bahnschrift",
+          "Calibri",
+          "Cambria",
+          "Candara",
+          "Consolas",
+          "Courier New",
+          "Ebrima",
+          "Open Sans",
+          "Segoe UI",
+          "Tahoma",
+          "Times New Roman",
+          "Verdana"
+        ]
+      }
     },
     {
       "fingerprint": {
         "nodes": {
-          "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
-          "client.browser": "firefox",
-          "client.browserVersion": 153,
-          "client.os": "linux",
-          "client.device": "desktop",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
           "userAgentData": null,
           "appCodeName": "Mozilla",
           "appName": "Netscape",
-          "appVersion": "5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+          "appVersion": "5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
           "doNotTrack": null,
           "extraProperties": {
             "vendorFlavors": [],
@@ -477,11 +1504,34 @@
           "maxTouchPoints": 0,
           "oscpu": "Linux x86_64",
           "webdriver": false,
+          "deviceMemory": null,
           "product": "Gecko",
           "productSub": "20100101",
+          "hardwareConcurrency": 8,
           "vendor": "",
           "vendorSub": null,
           "platform": "Linux x86_64",
+          "screen": {
+            "availHeight": 1053,
+            "availWidth": 1920,
+            "availTop": 0,
+            "availLeft": 0,
+            "colorDepth": 24,
+            "height": 1080,
+            "pixelDepth": 24,
+            "width": 1920,
+            "devicePixelRatio": 1,
+            "pageXOffset": 0,
+            "pageYOffset": 0,
+            "innerHeight": 974,
+            "outerHeight": 1053,
+            "outerWidth": 1920,
+            "innerWidth": 1920,
+            "screenX": 0,
+            "clientWidth": 1905,
+            "clientHeight": 974,
+            "hasHDR": false
+          },
           "pluginsData": {
             "plugins": [
               {
@@ -514,6 +1564,11 @@
             "h264": "probably",
             "webm": "probably"
           },
+          "battery": null,
+          "videoCard": {
+            "renderer": "Intel(R) UHD Graphics 620",
+            "vendor": "Intel"
+          },
           "multimediaDevices": {
             "speakers": [
               {
@@ -527,6 +1582,7 @@
             "webcams": []
           },
           "fonts": [
+            "Adwaita Sans",
             "DejaVu Sans",
             "DejaVu Sans Mono",
             "DejaVu Serif",
@@ -537,37 +1593,35 @@
             "Ubuntu Mono"
           ],
           "navigator.languages": [
-            "en-GB",
-            "en"
+            "fr-FR",
+            "fr"
           ],
-          "navigator.language": "en-GB",
-          "cpu.arch": "x86",
-          "videoCard": {
-            "renderer": "NVIDIA GeForce GTX 1660",
-            "vendor": "NVIDIA"
+          "navigator.language": "fr-FR",
+          "webgl": {
+            "renderer": "Intel(R) UHD Graphics 620",
+            "vendor": "Intel",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 8192
+            }
           },
-          "hardwareConcurrency": 16,
-          "deviceMemory": null,
-          "screen": {
-            "availHeight": 1053,
-            "availWidth": 1920,
-            "availTop": 0,
-            "availLeft": 0,
-            "colorDepth": 24,
-            "height": 1080,
-            "pixelDepth": 24,
-            "width": 1920,
-            "devicePixelRatio": 1,
-            "pageXOffset": 0,
-            "pageYOffset": 0,
-            "innerHeight": 974,
-            "outerHeight": 1053,
-            "outerWidth": 1920,
-            "innerWidth": 1920,
-            "screenX": 0,
-            "clientWidth": 1905,
-            "clientHeight": 974,
-            "hasHDR": false
+          "cpu.arch": "x86",
+          "gpu.class": "integrated-low",
+          "gpu.model": "Intel(R) UHD Graphics 620",
+          "display.hz": 60,
+          "network.navigation": {
+            "httpVersion": "2.0",
+            "headers": {
+              "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+              "accept-encoding": "gzip, deflate, br, zstd",
+              "upgrade-insecure-requests": "1",
+              "te": "trailers"
+            }
           },
           "network.navigationHeaderOrder": [
             "user-agent",
@@ -582,27 +1636,27 @@
             "priority",
             "te"
           ],
-          "webgl": {
-            "renderer": "NVIDIA GeForce GTX 1660",
-            "vendor": "NVIDIA",
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
+          "fonts.base": "ubuntu2604",
+          "fonts.groups": [],
+          "fonts.extra": [],
+          "baseFonts": {
+            "monospace": [
+              "DejaVu Sans Mono"
             ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 16384
-            }
+            "sans-serif": [
+              "Liberation Sans",
+              "Noto Sans"
+            ]
           },
-          "gpu.model": "NVIDIA GeForce GTX 1660",
-          "gpu.class": "discrete-mid",
-          "battery": null,
-          "display.hz": 60
+          "client.browser": "firefox",
+          "client.browserVersion": 152,
+          "client.os": "linux",
+          "client.device": "desktop"
         },
         "headers": {
-          "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+          "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
           "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-          "accept-language": "en-GB,en;q=0.5",
+          "accept-language": "fr-FR,fr;q=0.5",
           "accept-encoding": "gzip, deflate, br, zstd",
           "upgrade-insecure-requests": "1",
           "sec-fetch-dest": "document",
@@ -613,7 +1667,7 @@
           "te": "trailers"
         },
         "httpVersion": "2",
-        "source": "network",
+        "source": "devices",
         "dataTag": "2026.12.01"
       },
       "headerOrder": [
@@ -628,7 +1682,23 @@
         "sec-fetch-user",
         "priority",
         "te"
-      ]
+      ],
+      "fonts": {
+        "base": "ubuntu2604",
+        "groups": [],
+        "extra": [],
+        "families": [
+          "Adwaita Sans",
+          "DejaVu Sans",
+          "DejaVu Sans Mono",
+          "DejaVu Serif",
+          "Liberation Mono",
+          "Liberation Sans",
+          "Noto Sans",
+          "Ubuntu",
+          "Ubuntu Mono"
+        ]
+      }
     },
     {
       "fingerprint": {
@@ -745,9 +1815,12 @@
             "Calibri",
             "Cambria",
             "Candara",
+            "Cascadia Code",
+            "Cascadia Mono",
             "Consolas",
             "Courier New",
             "Ebrima",
+            "Roboto",
             "Segoe UI",
             "Tahoma",
             "Times New Roman",
@@ -760,30 +1833,30 @@
           "navigator.language": "en-US",
           "cpu.arch": "x86",
           "videoCard": {
-            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-            "vendor": "Google Inc. (Intel)"
+            "renderer": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (Microsoft)"
           },
-          "hardwareConcurrency": 8,
-          "deviceMemory": 8,
+          "hardwareConcurrency": 4,
+          "deviceMemory": 4,
           "screen": {
-            "availHeight": 816,
-            "availWidth": 1536,
+            "availHeight": 1032,
+            "availWidth": 1920,
             "availTop": 0,
             "availLeft": 0,
             "colorDepth": 24,
-            "height": 864,
+            "height": 1080,
             "pixelDepth": 24,
-            "width": 1536,
-            "devicePixelRatio": 1.25,
+            "width": 1920,
+            "devicePixelRatio": 1,
             "pageXOffset": 0,
             "pageYOffset": 0,
-            "innerHeight": 683,
-            "outerHeight": 816,
-            "outerWidth": 1536,
-            "innerWidth": 1536,
+            "innerHeight": 947,
+            "outerHeight": 1032,
+            "outerWidth": 1920,
+            "innerWidth": 1920,
             "screenX": 0,
-            "clientWidth": 1521,
-            "clientHeight": 683,
+            "clientWidth": 1905,
+            "clientHeight": 947,
             "hasHDR": false
           },
           "network.navigationHeaderOrder": [
@@ -802,8 +1875,8 @@
             "priority"
           ],
           "webgl": {
-            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (Microsoft)",
             "supportedExtensions": [
               "ANGLE_instanced_arrays",
               "EXT_blend_minmax",
@@ -813,15 +1886,31 @@
               "MAX_TEXTURE_SIZE": 8192
             }
           },
-          "gpu.model": "Intel(R) Iris(R) Xe Graphics",
-          "gpu.class": "integrated-mid",
+          "gpu.model": "Microsoft Basic Render Driver",
+          "gpu.class": "software",
           "battery": {
             "charging": true,
             "chargingTime": 0,
             "dischargingTime": null,
             "level": 1
           },
-          "display.hz": 60
+          "display.hz": 60,
+          "fonts.base": "win11",
+          "fonts.groups": [
+            "cascadia"
+          ],
+          "fonts.extra": [
+            "Roboto"
+          ],
+          "baseFonts": {
+            "monospace": [
+              "Consolas",
+              "Cascadia Mono"
+            ],
+            "sans-serif": [
+              "Arial"
+            ]
+          }
         },
         "headers": {
           "sec-ch-ua": "\"Chromium\";v=\"158\", \"Microsoft Edge\";v=\"158\", \"Not.A/Brand\";v=\"99\"",
@@ -856,564 +1945,33 @@
         "accept-encoding",
         "accept-language",
         "priority"
-      ]
-    },
-    {
-      "fingerprint": {
-        "nodes": {
-          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
-          "client.browser": "safari",
-          "client.browserVersion": 18,
-          "client.os": "ios",
-          "client.device": "mobile",
-          "userAgentData": null,
-          "appCodeName": "Mozilla",
-          "appName": "Netscape",
-          "appVersion": "5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
-          "doNotTrack": null,
-          "extraProperties": {
-            "vendorFlavors": [],
-            "globalPrivacyControl": null,
-            "pdfViewerEnabled": false,
-            "installedApps": []
-          },
-          "maxTouchPoints": 5,
-          "oscpu": null,
-          "webdriver": false,
-          "product": "Gecko",
-          "productSub": "20030107",
-          "vendor": "Apple Computer, Inc.",
-          "vendorSub": null,
-          "platform": "iPhone",
-          "pluginsData": {
-            "plugins": [],
-            "mimeTypes": []
-          },
-          "audioCodecs": {
-            "ogg": "probably",
-            "mp3": "probably",
-            "wav": "probably",
-            "m4a": "maybe",
-            "aac": "probably"
-          },
-          "videoCodecs": {
-            "ogg": "",
-            "h264": "probably",
-            "webm": "probably"
-          },
-          "multimediaDevices": {
-            "speakers": [
-              {
-                "deviceId": "",
-                "kind": "audiooutput",
-                "label": "",
-                "groupId": ""
-              }
-            ],
-            "micros": [],
-            "webcams": []
-          },
-          "fonts": [
-            "Helvetica",
-            "Helvetica Neue",
-            "Menlo",
-            "Times New Roman"
-          ],
-          "navigator.languages": [
-            "en-GB",
-            "en"
-          ],
-          "navigator.language": "en-GB",
-          "cpu.arch": "arm",
-          "videoCard": {
-            "renderer": "Apple GPU",
-            "vendor": "Apple Inc."
-          },
-          "hardwareConcurrency": 8,
-          "deviceMemory": null,
-          "screen": {
-            "availHeight": 844,
-            "availWidth": 390,
-            "availTop": 0,
-            "availLeft": 0,
-            "colorDepth": 24,
-            "height": 844,
-            "pixelDepth": 24,
-            "width": 390,
-            "devicePixelRatio": 3,
-            "pageXOffset": 0,
-            "pageYOffset": 0,
-            "innerHeight": 844,
-            "outerHeight": 844,
-            "outerWidth": 390,
-            "innerWidth": 390,
-            "screenX": 0,
-            "clientWidth": 390,
-            "clientHeight": 844,
-            "hasHDR": false
-          },
-          "network.navigationHeaderOrder": [
-            "sec-fetch-dest",
-            "user-agent",
-            "accept",
-            "referer",
-            "sec-fetch-site",
-            "sec-fetch-mode",
-            "accept-language",
-            "priority",
-            "accept-encoding"
-          ],
-          "webgl": {
-            "renderer": "Apple GPU",
-            "vendor": "Apple Inc.",
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 8192
-            }
-          },
-          "gpu.model": "Apple GPU",
-          "gpu.class": "mobile",
-          "battery": null,
-          "display.hz": 120
-        },
-        "headers": {
-          "sec-fetch-dest": "document",
-          "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
-          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-          "sec-fetch-site": "none",
-          "sec-fetch-mode": "navigate",
-          "accept-language": "en-GB,en;q=0.9",
-          "priority": "u=0, i",
-          "accept-encoding": "gzip, deflate, br"
-        },
-        "httpVersion": "2",
-        "source": "network",
-        "dataTag": "2026.12.01"
-      },
-      "headerOrder": [
-        "sec-fetch-dest",
-        "user-agent",
-        "accept",
-        "sec-fetch-site",
-        "sec-fetch-mode",
-        "accept-language",
-        "priority",
-        "accept-encoding"
-      ]
-    },
-    {
-      "fingerprint": {
-        "nodes": {
-          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36 OPR/123.0.0.0",
-          "client.browser": "opera",
-          "client.browserVersion": 123,
-          "client.os": "windows",
-          "client.device": "desktop",
-          "userAgentData": {
-            "brands": [
-              {
-                "brand": "Chromium",
-                "version": "139"
-              },
-              {
-                "brand": "Opera",
-                "version": "123"
-              },
-              {
-                "brand": "Not.A/Brand",
-                "version": "99"
-              }
-            ],
-            "mobile": false,
-            "platform": "Windows",
-            "architecture": "x86",
-            "bitness": "64",
-            "fullVersionList": [
-              {
-                "brand": "Chromium",
-                "version": "139"
-              },
-              {
-                "brand": "Opera",
-                "version": "123"
-              },
-              {
-                "brand": "Not.A/Brand",
-                "version": "99"
-              }
-            ],
-            "model": "",
-            "platformVersion": "19.0.0",
-            "uaFullVersion": "123.0.0.0"
-          },
-          "appCodeName": "Mozilla",
-          "appName": "Netscape",
-          "appVersion": "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36 OPR/123.0.0.0",
-          "doNotTrack": null,
-          "extraProperties": {
-            "vendorFlavors": [
-              "chrome"
-            ],
-            "globalPrivacyControl": null,
-            "pdfViewerEnabled": true,
-            "installedApps": []
-          },
-          "maxTouchPoints": 0,
-          "oscpu": null,
-          "webdriver": false,
-          "product": "Gecko",
-          "productSub": "20030107",
-          "vendor": "Google Inc.",
-          "vendorSub": null,
-          "platform": "Win32",
-          "pluginsData": {
-            "plugins": [
-              {
-                "name": "PDF Viewer",
-                "description": "Portable Document Format",
-                "filename": "internal-pdf-viewer",
-                "mimeTypes": [
-                  {
-                    "type": "application/pdf",
-                    "suffixes": "pdf",
-                    "description": "Portable Document Format",
-                    "enabledPlugin": "PDF Viewer"
-                  }
-                ]
-              }
-            ],
-            "mimeTypes": [
-              "Portable Document Format~~application/pdf~~pdf"
-            ]
-          },
-          "audioCodecs": {
-            "ogg": "probably",
-            "mp3": "probably",
-            "wav": "probably",
-            "m4a": "maybe",
-            "aac": "probably"
-          },
-          "videoCodecs": {
-            "ogg": "probably",
-            "h264": "probably",
-            "webm": "probably"
-          },
-          "multimediaDevices": {
-            "speakers": [
-              {
-                "deviceId": "",
-                "kind": "audiooutput",
-                "label": "",
-                "groupId": ""
-              }
-            ],
-            "micros": [],
-            "webcams": []
-          },
-          "fonts": [
-            "Bahnschrift",
-            "Calibri",
-            "Cambria",
-            "Courier New",
-            "Ebrima",
-            "Segoe UI",
-            "Tahoma",
-            "Times New Roman",
-            "Verdana"
-          ],
-          "navigator.languages": [
-            "en-US",
-            "en"
-          ],
-          "navigator.language": "en-US",
-          "cpu.arch": "x86",
-          "videoCard": {
-            "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-            "vendor": "Google Inc. (Intel)"
-          },
-          "hardwareConcurrency": 4,
-          "deviceMemory": 4,
-          "screen": {
-            "availHeight": 1032,
-            "availWidth": 1920,
-            "availTop": 0,
-            "availLeft": 0,
-            "colorDepth": 24,
-            "height": 1080,
-            "pixelDepth": 24,
-            "width": 1920,
-            "devicePixelRatio": 1,
-            "pageXOffset": 0,
-            "pageYOffset": 0,
-            "innerHeight": 899,
-            "outerHeight": 1032,
-            "outerWidth": 1920,
-            "innerWidth": 1920,
-            "screenX": 0,
-            "clientWidth": 1905,
-            "clientHeight": 899,
-            "hasHDR": false
-          },
-          "network.navigationHeaderOrder": [
-            "sec-ch-ua",
-            "sec-ch-ua-mobile",
-            "sec-ch-ua-platform",
-            "upgrade-insecure-requests",
-            "user-agent",
-            "accept",
-            "sec-fetch-site",
-            "sec-fetch-mode",
-            "sec-fetch-dest",
-            "referer",
-            "accept-encoding",
-            "accept-language",
-            "priority"
-          ],
-          "webgl": {
-            "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-            "vendor": "Google Inc. (Intel)",
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 8192
-            }
-          },
-          "gpu.model": "Intel(R) UHD Graphics 620",
-          "gpu.class": "integrated-low",
-          "battery": {
-            "charging": true,
-            "chargingTime": 0,
-            "dischargingTime": null,
-            "level": 1
-          },
-          "display.hz": 144
-        },
-        "headers": {
-          "sec-ch-ua": "\"Chromium\";v=\"139\", \"Opera\";v=\"123\", \"Not.A/Brand\";v=\"99\"",
-          "sec-ch-ua-mobile": "?0",
-          "sec-ch-ua-platform": "\"Windows\"",
-          "upgrade-insecure-requests": "1",
-          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36 OPR/123.0.0.0",
-          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
-          "sec-fetch-site": "none",
-          "sec-fetch-mode": "navigate",
-          "sec-fetch-user": "?1",
-          "sec-fetch-dest": "document",
-          "accept-encoding": "gzip, deflate, br, zstd",
-          "accept-language": "en-US,en;q=0.9",
-          "priority": "u=0, i"
-        },
-        "httpVersion": "2",
-        "source": "network",
-        "dataTag": "2026.12.01"
-      },
-      "headerOrder": [
-        "sec-ch-ua",
-        "sec-ch-ua-mobile",
-        "sec-ch-ua-platform",
-        "upgrade-insecure-requests",
-        "user-agent",
-        "accept",
-        "sec-fetch-site",
-        "sec-fetch-mode",
-        "sec-fetch-user",
-        "sec-fetch-dest",
-        "accept-encoding",
-        "accept-language",
-        "priority"
-      ]
-    },
-    {
-      "fingerprint": {
-        "nodes": {
-          "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
-          "userAgentData": null,
-          "appCodeName": "Mozilla",
-          "appName": "Netscape",
-          "appVersion": "5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
-          "doNotTrack": "1",
-          "extraProperties": {
-            "vendorFlavors": [],
-            "globalPrivacyControl": null,
-            "pdfViewerEnabled": true,
-            "installedApps": []
-          },
-          "maxTouchPoints": 0,
-          "oscpu": "Linux x86_64",
-          "webdriver": false,
-          "deviceMemory": null,
-          "product": "Gecko",
-          "productSub": "20100101",
-          "hardwareConcurrency": 16,
-          "vendor": "",
-          "vendorSub": null,
-          "platform": "Linux x86_64",
-          "screen": {
-            "availHeight": 1053,
-            "availWidth": 1920,
-            "availTop": 0,
-            "availLeft": 0,
-            "colorDepth": 24,
-            "height": 1080,
-            "pixelDepth": 24,
-            "width": 1920,
-            "devicePixelRatio": 1,
-            "pageXOffset": 0,
-            "pageYOffset": 0,
-            "innerHeight": 974,
-            "outerHeight": 1053,
-            "outerWidth": 1920,
-            "innerWidth": 1920,
-            "screenX": 0,
-            "clientWidth": 1905,
-            "clientHeight": 974,
-            "hasHDR": false
-          },
-          "pluginsData": {
-            "plugins": [
-              {
-                "name": "PDF Viewer",
-                "description": "Portable Document Format",
-                "filename": "internal-pdf-viewer",
-                "mimeTypes": [
-                  {
-                    "type": "application/pdf",
-                    "suffixes": "pdf",
-                    "description": "Portable Document Format",
-                    "enabledPlugin": "PDF Viewer"
-                  }
-                ]
-              }
-            ],
-            "mimeTypes": [
-              "Portable Document Format~~application/pdf~~pdf"
-            ]
-          },
-          "audioCodecs": {
-            "ogg": "probably",
-            "mp3": "probably",
-            "wav": "probably",
-            "m4a": "maybe",
-            "aac": "probably"
-          },
-          "videoCodecs": {
-            "ogg": "probably",
-            "h264": "probably",
-            "webm": "probably"
-          },
-          "battery": null,
-          "videoCard": {
-            "renderer": "NVIDIA GeForce GTX 1660",
-            "vendor": "NVIDIA"
-          },
-          "multimediaDevices": {
-            "speakers": [
-              {
-                "deviceId": "",
-                "kind": "audiooutput",
-                "label": "",
-                "groupId": ""
-              }
-            ],
-            "micros": [],
-            "webcams": []
-          },
-          "fonts": [
-            "DejaVu Sans",
-            "DejaVu Sans Mono",
-            "DejaVu Serif",
-            "Liberation Mono",
-            "Liberation Sans",
-            "Noto Sans",
-            "Ubuntu",
-            "Ubuntu Mono"
-          ],
-          "navigator.languages": [
-            "en-US",
-            "en"
-          ],
-          "navigator.language": "en-US",
-          "webgl": {
-            "renderer": "NVIDIA GeForce GTX 1660",
-            "vendor": "NVIDIA",
-            "supportedExtensions": [
-              "ANGLE_instanced_arrays",
-              "EXT_blend_minmax",
-              "OES_texture_float"
-            ],
-            "parameters": {
-              "MAX_TEXTURE_SIZE": 16384
-            }
-          },
-          "cpu.arch": "x86",
-          "gpu.class": "discrete-mid",
-          "gpu.model": "NVIDIA GeForce GTX 1660",
-          "display.hz": 144,
-          "network.navigation": {
-            "httpVersion": "2.0",
-            "headers": {
-              "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
-              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-              "accept-encoding": "gzip, deflate, br, zstd",
-              "upgrade-insecure-requests": "1",
-              "te": "trailers"
-            }
-          },
-          "network.navigationHeaderOrder": [
-            "user-agent",
-            "accept",
-            "accept-language",
-            "accept-encoding",
-            "referer",
-            "upgrade-insecure-requests",
-            "sec-fetch-dest",
-            "sec-fetch-mode",
-            "sec-fetch-site",
-            "priority",
-            "te"
-          ],
-          "client.browser": "firefox",
-          "client.browserVersion": 152,
-          "client.os": "linux",
-          "client.device": "desktop"
-        },
-        "headers": {
-          "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0",
-          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-          "accept-language": "en-US,en;q=0.5",
-          "accept-encoding": "gzip, deflate, br, zstd",
-          "upgrade-insecure-requests": "1",
-          "sec-fetch-dest": "document",
-          "sec-fetch-mode": "navigate",
-          "sec-fetch-site": "none",
-          "sec-fetch-user": "?1",
-          "priority": "u=0, i",
-          "te": "trailers"
-        },
-        "httpVersion": "2",
-        "source": "devices",
-        "dataTag": "2026.12.01"
-      },
-      "headerOrder": [
-        "user-agent",
-        "accept",
-        "accept-language",
-        "accept-encoding",
-        "upgrade-insecure-requests",
-        "sec-fetch-dest",
-        "sec-fetch-mode",
-        "sec-fetch-site",
-        "sec-fetch-user",
-        "priority",
-        "te"
-      ]
+      ],
+      "fonts": {
+        "base": "win11",
+        "groups": [
+          "cascadia"
+        ],
+        "extra": [
+          "Roboto"
+        ],
+        "families": [
+          "Arial",
+          "Bahnschrift",
+          "Calibri",
+          "Cambria",
+          "Candara",
+          "Cascadia Code",
+          "Cascadia Mono",
+          "Consolas",
+          "Courier New",
+          "Ebrima",
+          "Roboto",
+          "Segoe UI",
+          "Tahoma",
+          "Times New Roman",
+          "Verdana"
+        ]
+      }
     },
     {
       "fingerprint": {
@@ -1530,6 +2088,8 @@
             "Calibri",
             "Cambria",
             "Candara",
+            "Cascadia Code",
+            "Cascadia Mono",
             "Consolas",
             "Courier New",
             "Ebrima",
@@ -1539,36 +2099,38 @@
             "Verdana"
           ],
           "navigator.languages": [
+            "de-DE",
+            "de",
             "en-US",
             "en"
           ],
-          "navigator.language": "en-US",
+          "navigator.language": "de-DE",
           "cpu.arch": "x86",
           "videoCard": {
-            "renderer": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-            "vendor": "Google Inc. (Microsoft)"
+            "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (Intel)"
           },
           "hardwareConcurrency": 8,
           "deviceMemory": 8,
           "screen": {
-            "availHeight": 816,
-            "availWidth": 1536,
+            "availHeight": 1032,
+            "availWidth": 1920,
             "availTop": 0,
             "availLeft": 0,
             "colorDepth": 24,
-            "height": 864,
+            "height": 1080,
             "pixelDepth": 24,
-            "width": 1536,
-            "devicePixelRatio": 1.25,
+            "width": 1920,
+            "devicePixelRatio": 1,
             "pageXOffset": 0,
             "pageYOffset": 0,
-            "innerHeight": 731,
-            "outerHeight": 816,
-            "outerWidth": 1536,
-            "innerWidth": 1536,
+            "innerHeight": 899,
+            "outerHeight": 1032,
+            "outerWidth": 1920,
+            "innerWidth": 1920,
             "screenX": 0,
-            "clientWidth": 1521,
-            "clientHeight": 731,
+            "clientWidth": 1905,
+            "clientHeight": 899,
             "hasHDR": false
           },
           "network.navigationHeaderOrder": [
@@ -1587,8 +2149,8 @@
             "priority"
           ],
           "webgl": {
-            "renderer": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-            "vendor": "Google Inc. (Microsoft)",
+            "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "vendor": "Google Inc. (Intel)",
             "supportedExtensions": [
               "ANGLE_instanced_arrays",
               "EXT_blend_minmax",
@@ -1598,32 +2160,46 @@
               "MAX_TEXTURE_SIZE": 8192
             }
           },
-          "gpu.model": "Microsoft Basic Render Driver",
-          "gpu.class": "software",
+          "gpu.model": "Intel(R) UHD Graphics 620",
+          "gpu.class": "integrated-low",
           "battery": {
             "charging": true,
             "chargingTime": 0,
             "dischargingTime": null,
             "level": 1
           },
-          "display.hz": 60
+          "display.hz": 60,
+          "fonts.base": "win11",
+          "fonts.groups": [
+            "cascadia"
+          ],
+          "fonts.extra": [],
+          "baseFonts": {
+            "monospace": [
+              "Consolas",
+              "Cascadia Mono"
+            ],
+            "sans-serif": [
+              "Arial"
+            ]
+          }
         },
         "headers": {
           "sec-ch-ua": "\"Chromium\";v=\"157\", \"Google Chrome\";v=\"157\", \"Not.A/Brand\";v=\"99\"",
           "sec-ch-ua-mobile": "?0",
           "sec-ch-ua-platform": "\"Windows\"",
-          "Upgrade-Insecure-Requests": "1",
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
-          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
-          "Sec-Fetch-Site": "none",
-          "Sec-Fetch-Mode": "navigate",
-          "Sec-Fetch-User": "?1",
-          "Sec-Fetch-Dest": "document",
-          "Accept-Encoding": "gzip, deflate, br, zstd",
-          "Accept-Language": "en-US,en;q=0.9",
-          "Priority": "u=0, i"
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "sec-fetch-site": "none",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-user": "?1",
+          "sec-fetch-dest": "document",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7",
+          "priority": "u=0, i"
         },
-        "httpVersion": "1.1",
+        "httpVersion": "2",
         "source": "network",
         "dataTag": "2026.12.01"
       },
@@ -1631,23 +2207,305 @@
         "sec-ch-ua",
         "sec-ch-ua-mobile",
         "sec-ch-ua-platform",
-        "Upgrade-Insecure-Requests",
-        "User-Agent",
-        "Accept",
-        "Sec-Fetch-Site",
-        "Sec-Fetch-Mode",
-        "Sec-Fetch-User",
-        "Sec-Fetch-Dest",
-        "Accept-Encoding",
-        "Accept-Language",
-        "Priority"
-      ]
+        "upgrade-insecure-requests",
+        "user-agent",
+        "accept",
+        "sec-fetch-site",
+        "sec-fetch-mode",
+        "sec-fetch-user",
+        "sec-fetch-dest",
+        "accept-encoding",
+        "accept-language",
+        "priority"
+      ],
+      "fonts": {
+        "base": "win11",
+        "groups": [
+          "cascadia"
+        ],
+        "extra": [],
+        "families": [
+          "Arial",
+          "Bahnschrift",
+          "Calibri",
+          "Cambria",
+          "Candara",
+          "Cascadia Code",
+          "Cascadia Mono",
+          "Consolas",
+          "Courier New",
+          "Ebrima",
+          "Segoe UI",
+          "Tahoma",
+          "Times New Roman",
+          "Verdana"
+        ]
+      }
+    },
+    {
+      "fingerprint": {
+        "nodes": {
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "client.browser": "chrome",
+          "client.browserVersion": 158,
+          "client.os": "linux",
+          "client.device": "desktop",
+          "userAgentData": {
+            "brands": [
+              {
+                "brand": "Chromium",
+                "version": "158"
+              },
+              {
+                "brand": "Google Chrome",
+                "version": "158"
+              },
+              {
+                "brand": "Not.A/Brand",
+                "version": "99"
+              }
+            ],
+            "mobile": false,
+            "platform": "Linux",
+            "architecture": "x86",
+            "bitness": "64",
+            "fullVersionList": [
+              {
+                "brand": "Chromium",
+                "version": "158"
+              },
+              {
+                "brand": "Google Chrome",
+                "version": "158"
+              },
+              {
+                "brand": "Not.A/Brand",
+                "version": "99"
+              }
+            ],
+            "model": "",
+            "platformVersion": "6.8.0",
+            "uaFullVersion": "158.0.0.0"
+          },
+          "appCodeName": "Mozilla",
+          "appName": "Netscape",
+          "appVersion": "5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "doNotTrack": null,
+          "extraProperties": {
+            "vendorFlavors": [
+              "chrome"
+            ],
+            "globalPrivacyControl": null,
+            "pdfViewerEnabled": true,
+            "installedApps": []
+          },
+          "maxTouchPoints": 0,
+          "oscpu": null,
+          "webdriver": false,
+          "product": "Gecko",
+          "productSub": "20030107",
+          "vendor": "Google Inc.",
+          "vendorSub": null,
+          "platform": "Linux x86_64",
+          "pluginsData": {
+            "plugins": [
+              {
+                "name": "PDF Viewer",
+                "description": "Portable Document Format",
+                "filename": "internal-pdf-viewer",
+                "mimeTypes": [
+                  {
+                    "type": "application/pdf",
+                    "suffixes": "pdf",
+                    "description": "Portable Document Format",
+                    "enabledPlugin": "PDF Viewer"
+                  }
+                ]
+              }
+            ],
+            "mimeTypes": [
+              "Portable Document Format~~application/pdf~~pdf"
+            ]
+          },
+          "audioCodecs": {
+            "ogg": "probably",
+            "mp3": "probably",
+            "wav": "probably",
+            "m4a": "maybe",
+            "aac": "probably"
+          },
+          "videoCodecs": {
+            "ogg": "probably",
+            "h264": "probably",
+            "webm": "probably"
+          },
+          "multimediaDevices": {
+            "speakers": [
+              {
+                "deviceId": "",
+                "kind": "audiooutput",
+                "label": "",
+                "groupId": ""
+              }
+            ],
+            "micros": [],
+            "webcams": []
+          },
+          "fonts": [
+            "Adwaita Sans",
+            "DejaVu Sans",
+            "DejaVu Sans Mono",
+            "DejaVu Serif",
+            "Hack",
+            "Liberation Mono",
+            "Liberation Sans",
+            "Noto Sans",
+            "Ubuntu",
+            "Ubuntu Mono"
+          ],
+          "navigator.languages": [
+            "en-US",
+            "en"
+          ],
+          "navigator.language": "en-US",
+          "cpu.arch": "x86",
+          "videoCard": {
+            "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660, OpenGL 4.6)",
+            "vendor": "Google Inc. (NVIDIA)"
+          },
+          "hardwareConcurrency": 8,
+          "deviceMemory": 8,
+          "screen": {
+            "availHeight": 1053,
+            "availWidth": 1920,
+            "availTop": 0,
+            "availLeft": 0,
+            "colorDepth": 24,
+            "height": 1080,
+            "pixelDepth": 24,
+            "width": 1920,
+            "devicePixelRatio": 1,
+            "pageXOffset": 0,
+            "pageYOffset": 0,
+            "innerHeight": 968,
+            "outerHeight": 1053,
+            "outerWidth": 1920,
+            "innerWidth": 1920,
+            "screenX": 0,
+            "clientWidth": 1905,
+            "clientHeight": 968,
+            "hasHDR": false
+          },
+          "network.navigationHeaderOrder": [
+            "sec-ch-ua",
+            "sec-ch-ua-mobile",
+            "sec-ch-ua-platform",
+            "upgrade-insecure-requests",
+            "user-agent",
+            "accept",
+            "sec-fetch-site",
+            "sec-fetch-mode",
+            "sec-fetch-dest",
+            "referer",
+            "accept-encoding",
+            "accept-language",
+            "priority"
+          ],
+          "webgl": {
+            "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660, OpenGL 4.6)",
+            "vendor": "Google Inc. (NVIDIA)",
+            "supportedExtensions": [
+              "ANGLE_instanced_arrays",
+              "EXT_blend_minmax",
+              "OES_texture_float"
+            ],
+            "parameters": {
+              "MAX_TEXTURE_SIZE": 16384
+            }
+          },
+          "gpu.model": "NVIDIA GeForce GTX 1660",
+          "gpu.class": "discrete-mid",
+          "battery": {
+            "charging": true,
+            "chargingTime": 0,
+            "dischargingTime": null,
+            "level": 1
+          },
+          "display.hz": 60,
+          "fonts.base": "ubuntu2604",
+          "fonts.groups": [],
+          "fonts.extra": [
+            "Hack"
+          ],
+          "baseFonts": {
+            "monospace": [
+              "DejaVu Sans Mono"
+            ],
+            "sans-serif": [
+              "Liberation Sans",
+              "Noto Sans"
+            ]
+          }
+        },
+        "headers": {
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Google Chrome\";v=\"158\", \"Not.A/Brand\";v=\"99\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Linux\"",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "sec-fetch-site": "none",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-user": "?1",
+          "sec-fetch-dest": "document",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "accept-language": "en-US,en;q=0.9",
+          "priority": "u=0, i"
+        },
+        "httpVersion": "2",
+        "source": "network",
+        "dataTag": "2026.12.01"
+      },
+      "headerOrder": [
+        "sec-ch-ua",
+        "sec-ch-ua-mobile",
+        "sec-ch-ua-platform",
+        "upgrade-insecure-requests",
+        "user-agent",
+        "accept",
+        "sec-fetch-site",
+        "sec-fetch-mode",
+        "sec-fetch-user",
+        "sec-fetch-dest",
+        "accept-encoding",
+        "accept-language",
+        "priority"
+      ],
+      "fonts": {
+        "base": "ubuntu2604",
+        "groups": [],
+        "extra": [
+          "Hack"
+        ],
+        "families": [
+          "Adwaita Sans",
+          "DejaVu Sans",
+          "DejaVu Sans Mono",
+          "DejaVu Serif",
+          "Hack",
+          "Liberation Mono",
+          "Liberation Sans",
+          "Noto Sans",
+          "Ubuntu",
+          "Ubuntu Mono"
+        ]
+      }
     }
   ],
   "standalone": [
     [
       "user-agent",
-      "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0"
+      "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0"
     ],
     [
       "accept",
@@ -1758,5 +2616,58 @@
       0.40983606557377045
     ]
   ],
-  "softwareProbability": 0.04066666666666666
+  "softwareProbability": 0.04066666666666666,
+  "fontGroupsTrace": [
+    [
+      [
+        "cascadia"
+      ],
+      0.30122837567300786
+    ],
+    [
+      [
+        "cascadia",
+        "office"
+      ],
+      0.2995798919472398
+    ],
+    [
+      [
+        "office"
+      ],
+      0.17175711334724428
+    ],
+    [
+      [],
+      0.1435984702888975
+    ],
+    [
+      [
+        "cascadia",
+        "lang-de",
+        "office"
+      ],
+      0.029835508322147243
+    ],
+    [
+      [
+        "cascadia",
+        "lang-de"
+      ],
+      0.028406833286747424
+    ],
+    [
+      [
+        "lang-de",
+        "office"
+      ],
+      0.019920773848428948
+    ],
+    [
+      [
+        "lang-de"
+      ],
+      0.005673033286287039
+    ]
+  ]
 }

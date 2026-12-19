@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
 from .errors import DataError
+from .fonts import FONT_NODES, FontCatalogue
 from .network import Network, Node, Table
 from .useragent import parse
 from .values import encode
@@ -32,8 +33,10 @@ from .values import encode
 PathLike = Union[str, 'os.PathLike[str]']
 
 # The release formats this version reads. 1: BrowserForge 1.2.4's five files. 2: the fingerprint
-# network carries client.browser, client.browserVersion, client.os and client.device.
-FORMATS = (1, 2)
+# network carries client.browser, client.browserVersion, client.os and client.device. 3: fonts are
+# drawn as fonts.base, fonts.groups and fonts.extra, and the fingerprint network's file carries the
+# catalogue behind their ids as `fontGroups` (fonts.py); the full `fonts` list is computed.
+FORMATS = (1, 2, 3)
 CLIENT_NODES = ('client.browser', 'client.browserVersion', 'client.os', 'client.device')
 
 COMPACT_FILES = ('fingerprint.json.gz', 'headers.json.gz', 'headers-order.json')
@@ -49,6 +52,7 @@ class Dataset:
         manifest: Optional[Dict[str, Any]] = None,
         devices: Optional[Path] = None,
         directory: Optional[Path] = None,
+        font_groups: Optional[Dict[str, Any]] = None,
     ) -> None:
         self.fingerprint = fingerprint
         self.headers = headers
@@ -66,6 +70,16 @@ class Dataset:
         if not all(n in fingerprint.by_name for n in CLIENT_NODES):
             _add_client_nodes(fingerprint)
         _align_primary_language(fingerprint)
+        # The catalogue of a release whose fonts are drawn as a base, groups and extra families.
+        self.font_groups: Optional[FontCatalogue] = None
+        drawn = [n for n in FONT_NODES if n in fingerprint.by_name]
+        if font_groups is not None:
+            if len(drawn) != len(FONT_NODES):
+                missing = [n for n in FONT_NODES if n not in drawn]
+                raise DataError(f'the data release has font groups but no {", ".join(missing)} node')
+            self.font_groups = FontCatalogue(font_groups)
+        elif drawn:
+            raise DataError(f'the data release has {", ".join(drawn)} but no fontGroups catalogue')
 
     @property
     def tag(self) -> Optional[str]:
@@ -84,7 +98,8 @@ class Dataset:
 
         if all((directory / f).is_file() for f in COMPACT_FILES):
             _check_hashes(directory, directory, manifest, prefix='', files=COMPACT_FILES)
-            fingerprint = Network.from_compact(_read_json(directory / 'fingerprint.json.gz'))
+            definition = _read_json(directory / 'fingerprint.json.gz')
+            fingerprint = Network.from_compact(definition)
             headers = Network.from_compact(_read_json(directory / 'headers.json.gz'))
             order = _read_json(directory / 'headers-order.json')
         else:
@@ -95,10 +110,12 @@ class Dataset:
                     f'or {", ".join(RAW_FILES)}'
                 )
             _check_hashes(directory, raw, manifest, prefix='browserforge/', files=RAW_FILES)
-            fingerprint = Network.from_browserforge(_read_zip_json(raw / RAW_FILES[0]))
+            definition = _read_zip_json(raw / RAW_FILES[0])
+            fingerprint = Network.from_browserforge(definition)
             headers = Network.from_browserforge(_read_zip_json(raw / RAW_FILES[1]))
             order = _read_json(raw / 'headers-order.json')
-        return cls(fingerprint, headers, order, manifest, devices_path, directory)
+        font_groups = definition.get('fontGroups') if isinstance(definition, dict) else None
+        return cls(fingerprint, headers, order, manifest, devices_path, directory, font_groups)
 
     # Real devices --------------------------------------------------------------------------------
 
@@ -138,8 +155,11 @@ class Dataset:
         """Writes the compact files into `out`; returns the manifest written beside them."""
         out = Path(out)
         out.mkdir(parents=True, exist_ok=True)
+        fingerprint = self.fingerprint.to_compact()
+        if self.font_groups is not None:
+            fingerprint['fontGroups'] = self.font_groups.raw
         files = {
-            'fingerprint.json.gz': _gzip_json(self.fingerprint.to_compact()),
+            'fingerprint.json.gz': _gzip_json(fingerprint),
             'headers.json.gz': _gzip_json(self.headers.to_compact()),
             'headers-order.json': (json.dumps(self.headers_order, indent=1) + '\n').encode(),
         }

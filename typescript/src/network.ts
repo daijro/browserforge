@@ -9,9 +9,12 @@ export type Table = Leaf | { d: Record<number, Table>; s?: Table };
 type Definition = {
 	format: string;
 	nodes: { name: string; parents: string[]; values: string[]; cpt: Table }[];
+	/** The font-group catalogue of a format-3 release (fonts.ts); not part of the network. */
+	fontGroups?: unknown;
 };
 
 type RawDefinition = {
+	fontGroups?: unknown;
 	nodes: {
 		name: string;
 		parentNames?: string[];

@@ -68,6 +68,70 @@ def test_contradictions_are_caught(generator):
     assert 'no fonts' in _broken(chrome, set_node('fonts', []))
 
 
+def test_font_contradictions_are_caught(generator):
+    """One breaking edit per font rule of a release with font groups (fixtures/release, format 3)."""
+    windows = generator.generate(os='windows', locale='en', conditions={
+        'fonts.groups': ['cascadia', 'office'], 'fonts.extra': lambda extra: extra == ['Lato']})  # fmt: skip
+    linux = generator.generate(os='linux')
+    german = generator.generate(os='windows', locale='de', conditions={'fonts.groups': lambda g: 'lang-de' in g})
+    phone = generator.generate(os='android')
+    assert problems(windows) == problems(linux) == problems(german) == problems(phone) == []
+    assert 'lang-de' in german.fonts.groups and phone.fonts.base is None
+
+    def set_node(name, value):
+        return lambda fp: fp.nodes.__setitem__(name, value)
+
+    def set_fonts(**parts):
+        """The font nodes changed, and the list put together again as the library does."""
+
+        def edit(fp):
+            for name, value in parts.items():
+                fp.nodes[f'fonts.{name}'] = value
+            fp.nodes['fonts'] = fp._font_groups.families(
+                fp.os, fp.nodes['fonts.base'], fp.nodes['fonts.groups'], fp.nodes['fonts.extra']
+            )
+
+        return edit
+
+    fonts = windows.nodes['fonts']
+    # 1. the base belongs to the OS
+    assert 'font base of another OS' in _broken(linux, set_fonts(base='win11'))
+    assert 'font base of another OS' in _broken(windows, set_node('fonts.base', 'ubuntu2404'))
+    # 2. the groups are bundles of that OS's catalogue
+    assert "font group outside the OS's catalogue" in _broken(linux, set_fonts(groups=['office']))
+    assert "font group outside the OS's catalogue" in _broken(windows, set_fonts(groups=['web']))
+    # 3. the list is exactly the base, the groups and the extra families; a bundle is whole or absent
+    assert _broken(windows, set_node('fonts', [*fonts, 'Comic Sans MS'])) == [
+        'fonts differ from their base, groups and extra'
+    ]
+    assert _broken(windows, set_node('fonts', [f for f in fonts if f != 'Tahoma'])) == [
+        'fonts differ from their base, groups and extra'
+    ]
+    assert _broken(windows, set_node('fonts', [f for f in fonts if f != 'Bodoni MT'])) == [
+        'fonts differ from their base, groups and extra', 'partial font bundle',
+    ]  # fmt: skip
+    # 4. no family that only another OS ships
+    assert 'font of another OS' in _broken(windows, set_node('fonts', [*fonts, 'Menlo']))
+    assert 'font of another OS' not in _broken(windows, set_node('fonts', [*fonts, 'Comic Sans MS']))
+    # 5. extra families come from that OS's alacarte groups, once each
+    assert _broken(windows, set_fonts(extra=['Lato', 'Fira Code'])) == ["extra font outside the OS's alacarte groups"]
+    assert _broken(windows, set_fonts(extra=['Aptos'])) == ["extra font outside the OS's alacarte groups"]
+    assert _broken(windows, set_fonts(extra=['Lato', 'Lato'])) == ["extra font outside the OS's alacarte groups"]
+    # 6. a group for one locale is on a device that speaks it
+    assert _broken(german, set_node('navigator.language', 'en-US'))[-1] == 'font group for another locale'
+    assert _broken(windows, set_fonts(groups=['cascadia', 'lang-de', 'office'])) == ['font group for another locale']
+    # 7. nothing is installed onto a phone's fonts
+    assert 'font groups on a mobile' in _broken(phone, set_node('fonts.extra', ['Lato']))
+    assert 'font groups on a mobile' in _broken(windows, set_node('client.device', 'mobile'))
+    # 8. every baseFonts family is installed
+    assert _broken(windows, set_node('baseFonts', {'monospace': ['Consolas', 'Menlo'], 'sans-serif': []})) == [
+        'baseFonts family missing from fonts'
+    ]
+    # a release without font groups has none of these rules
+    old = Generator(FIXTURE.parent / 'format2', seed=11).generate(os='windows')
+    assert problems(old) == [] and _broken(old, set_node('fonts', ['Menlo'])) == []
+
+
 def test_opera_reports_its_own_version_and_chromiums(generator):
     opera = generator.generate(browser='opera')
     assert problems(opera) == []

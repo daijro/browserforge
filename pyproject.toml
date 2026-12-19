@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "browserforge"
-version = "2.0.0"
+version = "2.1.0"
 description = "Realistic browser fingerprints and headers, drawn from real devices"
 authors = [{ name = "daijro", email = "daijro.dev@gmail.com" }]
 license = "Apache-2.0"

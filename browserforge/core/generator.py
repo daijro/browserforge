@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from threading import Lock
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
 
+from . import fonts as F
 from . import gpu as G
 from . import headers as H
 from .dataset import Dataset, PathLike
@@ -66,6 +67,7 @@ class Fingerprint:
     (userAgent, platform, hardwareConcurrency, ...), screen, videoCard, fonts, webgl, gpuInfo, and
     so on; `client.*` names the browser, its major version, the OS and the device class.
     `headers` are the navigation request headers, ordered, for `http_version`.
+    `fonts` says how the font list is made up: its OS base, font groups and extra families.
     """
 
     nodes: Dict[str, Any]
@@ -74,6 +76,8 @@ class Fingerprint:
     source: str = 'network'
     data_tag: Optional[str] = None
     _names: Tuple[str, ...] = field(default=(), repr=False, compare=False)
+    # The data release's font-group catalogue, which the consistency rules check the fonts against.
+    _font_groups: Optional[F.FontCatalogue] = field(default=None, repr=False, compare=False)
 
     @property
     def browser(self) -> Optional[str]:
@@ -94,6 +98,12 @@ class Fingerprint:
     @property
     def user_agent(self) -> Optional[str]:
         return self.nodes.get('userAgent')
+
+    @property
+    def fonts(self) -> F.Fonts:
+        """The fonts as a base id, group ids, extra families, and `families`, the full list
+        (nodes['fonts']). A release without font groups has only the full list."""
+        return F.of(self.nodes)
 
     def get(self, path: str, default: Any = None) -> Any:
         """A node, or a path into one: get('screen.width'), get('videoCard.renderer')."""
@@ -231,8 +241,11 @@ class Generator:
         network = self.dataset.fingerprint
         assignment = network.sample(self.rng, self._evidence(network, tests))
         nodes = join_window({node.name: node.decoded(assignment[node.index]) for node in network.nodes})
+        nodes = F.compose(nodes, self.dataset.font_groups)
         headers, version = H.for_fingerprint(self.dataset, self.rng, nodes, version)
-        return Fingerprint(deepcopy(nodes), headers, version, 'network', self.dataset.tag, tuple(nodes))
+        return Fingerprint(
+            deepcopy(nodes), headers, version, 'network', self.dataset.tag, tuple(nodes), self.dataset.font_groups
+        )
 
     def headers(
         self,
@@ -480,7 +493,9 @@ class Generator:
             headers, version = H.for_fingerprint(self.dataset, self.rng, nodes, version)
         else:
             headers, version = own
-        return Fingerprint(nodes, headers, version, 'devices', self.dataset.tag, tuple(nodes))
+        return Fingerprint(
+            nodes, headers, version, 'devices', self.dataset.tag, tuple(nodes), self.dataset.font_groups
+        )
 
     def _trace_devices(self, target: str, tests: List[Tuple[str, Test]]) -> List[Tuple[Any, float]]:
         matches = self._matching_devices(tests)

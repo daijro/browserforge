@@ -1,27 +1,36 @@
 """Build the test fixtures from a small fp-process release.
 
-The devices are synthetic. The fixture keeps the original manifest and the files used by the tests.
-Run with the interpreter of an fp-process checkout, which uses the pinned BrowserForge 1.2.4:
+The devices are synthetic. Two steps, each writing a fixture the tests read:
 
-    <fp-process>/.venv/bin/python scripts/make-fixture.py <fp-process> tests/fixtures/release
+1. tests/fixtures/format2: a format-2 release, built by fp-process itself. It keeps the original
+   manifest and the files used by the tests. Run with the interpreter of an fp-process checkout,
+   which uses the pinned BrowserForge 1.2.4:
+
+       <fp-process>/.venv/bin/python scripts/make-fixture.py <fp-process> tests/fixtures/format2
+
+2. tests/fixtures/release: the same release in format 3, with font groups. Every desktop device
+   gets a font base, bundles and extra families from the small catalogue below (FONT_GROUPS); the
+   fingerprint network gains fonts.base, fonts.groups, fonts.extra and baseFonts and carries the
+   catalogue as `fontGroups`. Needs nothing but this repository:
+
+       python scripts/make-fixture.py --font-groups tests/fixtures/format2 tests/fixtures/release
 
 The output is committed; tests never run this.
 """
 
+import gzip
+import hashlib
 import json
 import random
 import shutil
 import sys
 import tempfile
-from datetime import UTC, datetime, timedelta
+import zipfile
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-FP_PROCESS = Path(sys.argv[1]).resolve()
-OUT = Path(sys.argv[2]).resolve()
-sys.path.insert(0, str(FP_PROCESS / 'src'))
-
-from fpproc.export import release  # noqa: E402
-
+UTC = timezone.utc
 T0 = datetime(2026, 12, 1, tzinfo=UTC)
 rng = random.Random(20261215)
 
@@ -289,7 +298,176 @@ def device(i):
     }
 
 
+# Font groups (format 3) ---------------------------------------------------------------------------
+
+# A small catalogue in the shape fp-process publishes: real family names, far fewer of them.
+FONT_GROUPS = {
+    'windows': {
+        'bases': [{'id': 'win11', 'fonts': FONTS['windows']}],
+        'groups': [
+            {'id': 'office', 'kind': 'bundle', 'fonts': ['Aptos', 'Bodoni MT', 'Perpetua']},
+            {'id': 'cascadia', 'kind': 'bundle', 'fonts': ['Cascadia Code', 'Cascadia Mono']},
+            {'id': 'lang-de', 'kind': 'bundle', 'fonts': ['DIN 1451'], 'requiresLocale': 'de'},
+            {'id': 'web', 'kind': 'alacarte', 'fonts': ['Lato', 'Montserrat', 'Open Sans', 'Roboto']},
+        ],
+    },
+    'macos': {
+        'bases': [
+            {'id': 'sonoma', 'fonts': [*FONTS['macos'], 'Academy Engraved LET']},
+            {'id': 'tahoe26', 'fonts': [*FONTS['macos'], 'SF Pro']},
+        ],
+        'groups': [
+            {'id': 'apple-optional', 'kind': 'bundle', 'fonts': ['Bodoni 72', 'Skia']},
+            {'id': 'web', 'kind': 'alacarte', 'fonts': ['Lato', 'Montserrat', 'Open Sans']},
+        ],
+    },
+    'linux': {
+        'bases': [
+            {'id': 'ubuntu2404', 'fonts': FONTS['linux']},
+            {'id': 'ubuntu2604', 'fonts': [*FONTS['linux'], 'Adwaita Sans']},
+        ],
+        'groups': [
+            {'id': 'libreoffice', 'kind': 'bundle', 'fonts': ['Caladea', 'Carlito']},
+            {'id': 'dev', 'kind': 'alacarte', 'fonts': ['Fira Code', 'Hack', 'JetBrains Mono']},
+        ],
+    },
+    'android': {'bases': [], 'groups': []},
+    'ios': {'bases': [], 'groups': []},
+}
+# How often a device has each base, bundle, or any family of an alacarte pool.
+BASE_WEIGHTS = {'win11': 1, 'sonoma': 1, 'tahoe26': 3, 'ubuntu2404': 2, 'ubuntu2604': 3}
+GROUP_ODDS = {'office': 0.5, 'cascadia': 0.7, 'lang-de': 0.8, 'apple-optional': 0.8, 'libreoffice': 0.4,
+              'web': 0.3, 'dev': 0.4}  # fmt: skip
+# Families whose width a generic family matches (baseFonts), where the device has them.
+GENERIC_MATCHES = {
+    'monospace': ['Consolas', 'Cascadia Mono', 'Menlo', 'DejaVu Sans Mono', 'Droid Sans Mono'],
+    'sans-serif': ['Arial', 'Helvetica', 'Liberation Sans', 'Carlito', 'DIN 1451', 'Noto Sans'],
+}
+HARDWARE_CLASS = ('client.device', 'client.os', 'client.browser')
+FONT_STRUCTURE = {
+    'fonts': HARDWARE_CLASS,
+    'fonts.base': HARDWARE_CLASS,
+    'fonts.groups': (*HARDWARE_CLASS, 'fonts.base'),
+    'fonts.extra': (*HARDWARE_CLASS, 'fonts.groups'),
+    # `fonts` too: a phone's list is drawn whole, and what matches a generic family depends on it
+    'baseFonts': (*HARDWARE_CLASS, 'fonts', 'fonts.base', 'fonts.groups'),
+}
+MISSING, STRINGIFIED = '*MISSING_VALUE*', '*STRINGIFIED*'
+
+
+def encode(value):
+    if value is None:
+        return MISSING
+    if isinstance(value, str):
+        return value
+    return STRINGIFIED + json.dumps(value, separators=(',', ':'), ensure_ascii=False)
+
+
+def draw_fonts(nodes, os, kind, draw):
+    """Gives one device's nodes its fonts as a base, bundles and extra families (in place)."""
+    entry = FONT_GROUPS[os]
+    base, groups, extra = None, [], []
+    if kind == 'desktop' and entry['bases']:
+        ids = [b['id'] for b in entry['bases']]
+        base = draw.choices(ids, [BASE_WEIGHTS[i] for i in ids])[0]
+        language = nodes['navigator.languages'][0].lower()
+        for group in entry['groups']:
+            wanted = group.get('requiresLocale')
+            if (wanted and not language.startswith(wanted)) or draw.random() >= GROUP_ODDS[group['id']]:
+                continue
+            if group['kind'] == 'bundle':
+                groups.append(group['id'])
+            else:
+                extra += draw.sample(group['fonts'], draw.choice([1, 1, 2]))
+        families = set(next(b['fonts'] for b in entry['bases'] if b['id'] == base))
+        for group in entry['groups']:
+            if group['id'] in groups:
+                families.update(group['fonts'])
+        nodes['fonts'] = sorted(families | set(extra))
+    nodes['fonts.base'] = base
+    nodes['fonts.groups'] = sorted(groups)
+    nodes['fonts.extra'] = sorted(extra)
+    nodes['baseFonts'] = {
+        generic: [f for f in matches if f in nodes['fonts']] for generic, matches in GENERIC_MATCHES.items()
+    }
+
+
+def table(rows, name, parents):
+    """A BrowserForge conditional probability table, one strict level per parent."""
+    if not parents:
+        counts = Counter(r[name] for r in rows)
+        return {v: n / len(rows) for v, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))}
+    by_value = {}
+    for r in rows:
+        by_value.setdefault(r[parents[0]], []).append(r)
+    return {'deeper': {v: table(group, name, parents[1:]) for v, group in sorted(by_value.items())}}
+
+
+def digest(path):
+    data = path.read_bytes()
+    return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+
+
+def font_groups(source, out):
+    """The format-2 fixture in `source` as a format-3 release with font groups, written to `out`."""
+    draw = random.Random(20261218)
+    with gzip.open(source / 'devices.jsonl.gz', 'rt', encoding='utf-8') as f:
+        devices = [json.loads(line) for line in f if line.strip()]
+    rows = []
+    for device in devices:
+        client, nodes = device['client'], device['nodes']
+        draw_fonts(nodes, client['os'], client['device'], draw)
+        row = {f'client.{key}': encode(value) for key, value in client.items()}
+        row.update({name: encode(nodes[name]) for name in FONT_STRUCTURE})
+        if nodes['fonts.base'] is not None:
+            row['fonts'] = MISSING  # computed from the base, groups and extra; only phones keep a list
+        rows.append(row)
+
+    with zipfile.ZipFile(source / 'fingerprint-network-definition.zip') as z:
+        definition = json.loads(z.read('network.json'))
+    built = {}
+    for name, parents in FONT_STRUCTURE.items():
+        counts = Counter(r[name] for r in rows)
+        built[name] = {
+            'name': name,
+            'parentNames': list(parents),
+            'possibleValues': sorted(counts, key=lambda v: (-counts[v], v)),
+            'conditionalProbabilities': table(rows, name, parents),
+        }
+    nodes = [built.pop(n['name'], n) for n in definition['nodes']]
+    definition = {'nodes': [*nodes, *built.values()], 'fontGroups': FONT_GROUPS}
+
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(source, out)
+    info = zipfile.ZipInfo('network.json', date_time=(2020, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    with zipfile.ZipFile(out / 'fingerprint-network-definition.zip', 'w') as z:
+        z.writestr(info, json.dumps(definition, separators=(',', ':'), ensure_ascii=False))
+    with (out / 'devices.jsonl.gz').open('wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0) as gz:
+        for device in devices:
+            gz.write(json.dumps(device, separators=(',', ':'), ensure_ascii=False).encode() + b'\n')
+
+    manifest = json.loads((source / 'manifest.json').read_text())
+    manifest['format'] = 3
+    summary = manifest['browserforge']
+    summary['fingerprint_nodes'] = [n['name'] for n in definition['nodes']]
+    summary['values'].update({name: len(node['possibleValues']) for name, node in built.items()})
+    summary['values']['fonts'] = len(definition['nodes'][summary['fingerprint_nodes'].index('fonts')]['possibleValues'])
+    manifest['files']['browserforge/fingerprint-network-definition.zip'] = digest(out / 'fingerprint-network-definition.zip')
+    manifest['files']['devices.jsonl.gz'] = digest(out / 'devices.jsonl.gz')
+    (out / 'manifest.json').write_text(json.dumps(manifest, indent=1) + '\n')
+    print(f'{len(devices)} devices, {sum(1 for r in rows if r["fonts.base"] != MISSING)} with font groups -> {out}')
+
+
 def main():
+    if sys.argv[1] == '--font-groups':
+        font_groups(Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve())
+        return
+    fp_process, OUT = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+    sys.path.insert(0, str(fp_process / 'src'))
+    from fpproc.export import release
+
     rows = [device(i) for i in range(1500)]
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)

@@ -133,6 +133,35 @@ fingerprint = generator.generate(os='linux', browser='firefox', gpu='software')
 print(fingerprint.get('videoCard.renderer'))  # llvmpipe (LLVM ...)
 ```
 
+### Fonts
+
+`fingerprint.fonts` says how the font list is made up. A real machine has the fonts of one OS version, plus what its owner installed: whole bundles (an office suite installs dozens of families together) and single families.
+
+| Field | Meaning |
+| --- | --- |
+| `base` | The id of the OS version's own font set, such as `win11` or `ubuntu2404`. `None`/`null` on phones and with data that has no font groups. |
+| `groups` | The ids of the font groups installed on top, such as `office`. A group is present whole or not at all. |
+| `extra` | Families installed one by one. |
+| `families` | Every family, sorted. The same list as `fingerprint.nodes["fonts"]`. |
+
+```python
+fonts = generator.generate(os='windows').fonts
+print(fonts.base, fonts.groups, fonts.extra, len(fonts.families))  # win11 ['office'] ['Lato'] 245
+```
+
+```ts
+const { base, groups, extra, families } = generator.generate({ os: "windows" }).fonts;
+```
+
+The parts are the nodes `fonts.base`, `fonts.groups`, and `fonts.extra`, and take conditions like any other node. A browser that can only render some groups asks for those and never gets a list it cannot back:
+
+```python
+renderable = {'office', 'cascadia'}
+generator.generate(os='windows', conditions={'fonts.groups': lambda groups: set(groups) <= renderable})
+```
+
+`nodes["fonts"]` is computed from the three, so code that reads the full list needs no change. Some groups only exist on devices of one locale; a fingerprint with another first language never has them. With such data `fonts` is not a network node for desktop devices: put conditions on `fonts.base`, `fonts.groups`, or `fonts.extra`. The catalogue behind the ids is `generator.dataset.font_groups.raw` (`generator.dataset.fontGroups.raw` in TypeScript). Data without font groups (release formats 1 and 2) gives `base` as `None`, empty `groups` and `extra`, and `families` as the recorded list.
+
 ## Inspect distributions and generate headers
 
 | Operation | Python | TypeScript |
@@ -149,6 +178,14 @@ print(fingerprint.get('videoCard.renderer'))  # llvmpipe (LLVM ...)
 ## Local exports and recorded devices
 
 Pass a raw fp-process release directory or an unpacked compact data release as `Generator("/path/to/release")` in Python or `new Generator({ data: "/path/to/release" })` in TypeScript. Both libraries also recognize `BROWSERFORGE_DATA`.
+
+A data release names its format in `manifest.json`, and both libraries read all three:
+
+| Format | Contents |
+| --- | --- |
+| 1 | BrowserForge 1.2.4's files. Browser, OS, and device are concluded from each user agent. |
+| 2 | The fingerprint network carries `client.browser`, `client.browserVersion`, `client.os`, and `client.device`. |
+| 3 | Fonts are drawn as `fonts.base`, `fonts.groups`, and `fonts.extra`. The fingerprint network's file carries the catalogue of bases and groups as `fontGroups` beside its nodes, and the full `fonts` list is computed. Read by BrowserForge 2.1 and newer; older versions refuse the release and ask for an upgrade. |
 
 To sample whole recorded devices, point `BROWSERFORGE_DEVICES` or the generator's `devices` option to the private release's `devices.jsonl.gz`. Call `generate(source="devices")` or `generate({ source: "devices" })`. Device-source `trace` reports an empirical distribution over the matching recordings. For a device recorded over HTTP/3, the fingerprint keeps the recording in its nodes and generates navigation headers for a supported HTTP version. The registry packages contain the public model files.
 
