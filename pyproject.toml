@@ -41,7 +41,7 @@ Repository = "https://github.com/daijro/browserforge"
 [tool.hatch.build]
 # The weekly model, written by scripts/build_data_packages.py at release time. It is gitignored,
 # so it has to be listed as an artifact to be packaged.
-artifacts = ["/browserforge/data/*"]
+artifacts = ["/browserforge/data/*", "/browserforge/data/netprint/*", "/browserforge/data/netprint/classes/*"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["browserforge"]

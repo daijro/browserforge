@@ -1,5 +1,8 @@
+import hashlib
+import io
 import json
 import shutil
+import tarfile
 
 import pytest
 
@@ -32,6 +35,51 @@ def test_embedded_model_holds_only_verified_compact_files(tmp_path, monkeypatch)
         order.write(b' ')
     with pytest.raises(DataError, match='sha256'):
         Dataset.load(npm)
+
+
+def netprint_tar(path, *, class_bytes=None):
+    data = class_bytes if class_bytes is not None else b'{"class": {"browser": "firefox"}}\n'
+    name = 'classes/firefox-159.0-linux-desktop.json'
+    manifest = {
+        'format': 1,
+        'job': {'name': 'fp-netprint', 'version': '1'},
+        'files': {name: {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}},
+    }
+    manifest_bytes = json.dumps(manifest, sort_keys=True).encode()
+    with tarfile.open(path, 'w') as archive:
+        for member, content in (('netprint/manifest.json', manifest_bytes), (f'netprint/{name}', data)):
+            info = tarfile.TarInfo(member)
+            info.size = len(content)
+            archive.addfile(info, io.BytesIO(content))
+
+
+def test_a_netprint_tar_is_embedded_beside_the_model(tmp_path):
+    netprint_tar(tmp_path / 'netprint.tar')
+    out = tmp_path / 'data'
+    out.mkdir()
+    build_data_packages.embed_netprint(tmp_path, out)
+    assert json.loads((out / 'netprint' / 'manifest.json').read_text())['job']['name'] == 'fp-netprint'
+    assert (out / 'netprint' / 'classes' / 'firefox-159.0-linux-desktop.json').is_file()
+
+    with tarfile.open(tmp_path / 'netprint.tar', 'w'):
+        pass
+    with pytest.raises(ValueError, match='no netprint/manifest.json'):
+        build_data_packages.embed_netprint(tmp_path, out)
+
+
+def test_a_netprint_tar_must_match_its_manifest(tmp_path):
+    netprint_tar(tmp_path / 'netprint.tar')
+    path = tmp_path / 'netprint.tar'
+    with tarfile.open(path, 'r') as archive:
+        members = [(m, archive.extractfile(m).read()) for m in archive.getmembers()]
+    changed = [(m, data + b' ' if m.name.endswith('.json') and 'manifest' not in m.name else data)
+               for m, data in members]
+    with tarfile.open(path, 'w') as archive:
+        for member, content in changed:
+            member.size = len(content)
+            archive.addfile(member, io.BytesIO(content))
+    with pytest.raises(ValueError, match='does not match its manifest'):
+        build_data_packages.embed_netprint(tmp_path, tmp_path / 'data')
 
 
 def test_release_version_takes_the_next_free_patch():

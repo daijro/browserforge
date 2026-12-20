@@ -111,6 +111,10 @@ jobs:
             --pattern fingerprint-network-definition.zip \
             --pattern header-network-definition.zip \
             --pattern headers-order.json
+          # fp-netprint skips a release with no complete class yet; when it published one, embed it.
+          if gh release view "$TAG" --repo "$SOURCE_REPO" --json assets --jq '.assets[].name' | grep -qx netprint.tar; then
+            gh release download "$TAG" --repo "$SOURCE_REPO" --pattern netprint.tar --dir "$source"
+          fi
           python -m scripts.build_data_packages "$source" --tag "$TAG"
       - name: Audit 100,000 fingerprints from the model, and 20,000 with software rendering (any contradiction stops the release)
         if: steps.needed.outputs.run == 'true'
@@ -265,4 +269,4 @@ jobs:
           gh release create "$release" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "BrowserForge $VERSION (model $TAG)" --generate-notes \
             --notes "Embeds the $TAG fingerprint and header model (attached): distributions trained on human browser recordings, which stay private. Published as browserforge $VERSION on PyPI and browserforge-js $VERSION on npm." \
-            model/*
+            model/fingerprint.json.gz model/headers.json.gz model/headers-order.json model/manifest.json

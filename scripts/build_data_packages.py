@@ -1,7 +1,8 @@
 """Verify an fp-process release and embed its public model in both BrowserForge libraries.
 
-The compact files go to browserforge/data/ and typescript/data/ (both gitignored), so the next
-`python -m build` and `npm pack ./typescript` ship the same bytes.
+The compact files go to browserforge/data/ and typescript/data/ (both gitignored), together with
+the verified netprint catalog when the release attaches netprint.tar, so the next `python -m build`
+and `npm pack ./typescript` ship the same bytes.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import hashlib
 import json
 import re
 import shutil
+import tarfile
 from datetime import date
 from pathlib import Path
 
@@ -23,6 +25,7 @@ SHA256_PATTERN = re.compile(r'[0-9a-f]{64}')
 PYTHON_DATA = ROOT / 'browserforge' / 'data'
 NPM_DATA = ROOT / 'typescript' / 'data'
 SOURCE_FILES = tuple(f'browserforge/{name}' for name in RAW_FILES)
+NETPRINT_TAR = 'netprint.tar'
 
 
 def release_manifest(source: Path, expected_tag: str | None = None) -> dict:
@@ -70,6 +73,50 @@ def verify_source(source: Path, manifest: dict) -> None:
             raise ValueError(f'Size or SHA-256 mismatch for {name}')
 
 
+def embed_netprint(source: Path, out: Path) -> None:
+    """Copy the verified fp-netprint catalog from a release's netprint.tar into the data directory,
+    when the release published one."""
+    tar_path = source / NETPRINT_TAR
+    if not tar_path.is_file():
+        return
+    with tarfile.open(tar_path) as archive:
+        names = archive.getnames()
+        try:
+            manifest_data = archive.extractfile('netprint/manifest.json').read()
+        except KeyError:
+            raise ValueError('netprint.tar has no netprint/manifest.json') from None
+        manifest = json.loads(manifest_data)
+        if manifest.get('format') != 1 or (manifest.get('job') or {}).get('name') != 'fp-netprint':
+            raise ValueError('netprint.tar is not an fp-netprint catalog')
+        files = manifest.get('files')
+        if not isinstance(files, dict) or not files:
+            raise ValueError('netprint manifest has no files')
+        expected = {'netprint/manifest.json'} | {f'netprint/{name}' for name in files}
+        if set(names) != expected:
+            raise ValueError('netprint.tar files differ from its manifest')
+        contents = {}
+        for name, info in files.items():
+            parts = name.split('/')
+            if not isinstance(name, str) or not name or name.startswith('/') or '..' in parts or '' in parts:
+                raise ValueError(f'netprint file name is not relative: {name!r}')
+            data = archive.extractfile(f'netprint/{name}').read()
+            if (
+                not isinstance(info, dict)
+                or len(data) != info.get('bytes')
+                or hashlib.sha256(data).hexdigest() != info.get('sha256')
+            ):
+                raise ValueError(f'netprint file {name} does not match its manifest')
+            contents[name] = data
+    dest = out / 'netprint'
+    if dest.exists():
+        shutil.rmtree(dest)
+    for name, data in contents.items():
+        path = dest / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    (dest / 'manifest.json').write_bytes(manifest_data)
+
+
 def build_data(source: Path, out: Path, manifest: dict) -> None:
     """Writes the verified public model to `out` and checks that every browser in it generates."""
     verify_source(source, manifest)
@@ -80,6 +127,7 @@ def build_data(source: Path, out: Path, manifest: dict) -> None:
         shutil.rmtree(out)
     public_manifest = {'tag': manifest['tag'], 'format': manifest.get('format', 1), 'k': manifest['browserforge']['k']}
     dataset.write_compact(out, public_manifest)
+    embed_netprint(source, out)
     generator = Generator(out, seed=0)
     for browser in generator.values('client.browser'):
         if browser:

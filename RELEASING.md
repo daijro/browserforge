@@ -18,7 +18,9 @@ yet, it:
 1. runs the Python and TypeScript test suites;
 2. downloads the manifest and the three allowlisted public model assets,
    verifies their sizes and SHA-256 hashes, and writes the compact model to
-   `browserforge/data/` and `typescript/data/` (both gitignored);
+   `browserforge/data/` and `typescript/data/` (both gitignored); when the
+   upstream release has a `netprint.tar` asset, its verified catalog is
+   written to `netprint/` beside the compact files;
 3. generates 100,000 fingerprints from the model, half of them spread over
    every browser, OS and device class it has, and checks each one agrees with
    itself (`browserforge/core/consistency.py`: user agent vs client hints vs
@@ -38,8 +40,9 @@ yet, it:
    release titled `BrowserForge X.Y.Z (model YYYY.MM.DD)` with the model files
    attached.
 
-The packages contain conditional distributions and header ordering only. The
-production device recordings stay in the private upstream repository. The
+The packages contain conditional distributions, header ordering and, when the
+upstream release publishes them, learned network fingerprints (`netprint/`).
+The production device recordings stay in the private upstream repository. The
 fixture device file in BrowserForge contains generated test data.
 
 ## Code releases
